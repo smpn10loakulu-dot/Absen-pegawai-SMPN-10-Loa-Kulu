@@ -57,7 +57,7 @@
         </div>
         <div>
           <h1 id="headerSchoolName" class="font-bold text-base sm:text-lg leading-tight tracking-tight">SMP NEGERI 10 LOA KULU</h1>
-          <p class="text-xs text-slate-400">SIAP-GTK &bull; Presensi Koordinat &amp; Swafoto</p>
+          <p class="text-xs text-slate-400">SIAP-GTK &bull; Presensi Koordinat, Swafoto &amp; Izin/Sakit</p>
         </div>
       </div>
 
@@ -111,11 +111,11 @@
         </div>
       </div>
 
-      <!-- Form Presensi Pegawai -->
+      <!-- Form Presensi & Pengajuan Izin/Sakit -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
         <div class="border-b border-slate-100 pb-3">
-          <h3 class="font-bold text-lg text-slate-800">Formulir Presensi Pegawai</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Pilih nama, masukkan kata sandi, pastikan berada dalam radius sekolah, lalu ambil swafoto.</p>
+          <h3 class="font-bold text-lg text-slate-800">Formulir Kehadiran &amp; Ketidakhadiran</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Pilih jenis kehadiran, masukkan kata sandi, lalu lengkapi swafoto atau surat keterangan.</p>
         </div>
 
         <!-- 1. Pilih Pegawai -->
@@ -134,77 +134,141 @@
           </div>
         </div>
 
-        <!-- 3. Jenis Absensi -->
+        <!-- 3. Jenis Kehadiran (Masuk, Pulang, Izin, Sakit) -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">3. Jenis Presensi</label>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="btnTypeMasuk" onclick="selectAbsenType('Masuk')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-sm transition">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">3. Jenis Presensi / Pengajuan</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnTypeMasuk" onclick="selectAbsenType('Masuk')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-xs sm:text-sm transition">
               <i class="fa-solid fa-sun"></i> Absen Masuk
             </button>
-            <button type="button" id="btnTypePulang" onclick="selectAbsenType('Pulang')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm hover:border-slate-300 transition">
+            <button type="button" id="btnTypePulang" onclick="selectAbsenType('Pulang')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:border-slate-300 transition">
               <i class="fa-solid fa-moon"></i> Absen Pulang
             </button>
+            <button type="button" id="btnTypeIzin" onclick="selectAbsenType('Izin')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:border-slate-300 transition">
+              <i class="fa-solid fa-file-signature"></i> Pengajuan Izin
+            </button>
+            <button type="button" id="btnTypeSakit" onclick="selectAbsenType('Sakit')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm hover:border-slate-300 transition">
+              <i class="fa-solid fa-notes-medical"></i> Keterangan Sakit
+            </button>
           </div>
-          <!-- Status Ketepatan Waktu Real-time -->
+
+          <!-- Status Ketepatan Waktu Real-time (Khusus Masuk/Pulang) -->
           <div id="realtimeStatusPreview" class="mt-2.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 flex items-center justify-between">
             <span>Status Waktu Saat Ini:</span>
             <span id="statusPreviewBadge" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">Memeriksa...</span>
           </div>
         </div>
 
-        <!-- 4. Validasi Titik Koordinat GPS -->
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">4. Titik Koordinat GPS</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="simulateInsideRadius()" title="Gunakan koordinat sekolah untuk uji coba di laptop" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700">
-                Simulasi Radius
-              </button>
-              <button type="button" onclick="refreshGPS()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700">
-                <i class="fa-solid fa-location-crosshairs mr-1"></i> Cek Ulang
-              </button>
+        <!-- ======================================================= -->
+        <!-- BLOK A: GPS & SWAFOTO (KHUSUS ABSEN MASUK / PULANG)     -->
+        <!-- ======================================================= -->
+        <div id="hadirSection" class="space-y-5">
+          <!-- 4. Validasi Titik Koordinat GPS -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">4. Titik Koordinat GPS</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="simulateInsideRadius()" title="Gunakan koordinat sekolah untuk uji coba di laptop" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700">
+                  Simulasi Radius
+                </button>
+                <button type="button" onclick="refreshGPS()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-700">
+                  <i class="fa-solid fa-location-crosshairs mr-1"></i> Cek Ulang
+                </button>
+              </div>
+            </div>
+
+            <div id="gpsStatusBox" class="text-xs text-slate-600 space-y-1">
+              <p><i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1.5"></i> Mendeteksi lokasi perangkat Anda...</p>
             </div>
           </div>
 
-          <div id="gpsStatusBox" class="text-xs text-slate-600 space-y-1">
-            <p><i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1.5"></i> Mendeteksi lokasi perangkat Anda...</p>
-          </div>
-        </div>
+          <!-- 5. Kamera Swafoto (Selfie) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">5. Swafoto Kehadiran (Wajib)</label>
+              <button type="button" onclick="startCamera()" class="text-xs font-semibold text-blue-600 hover:underline">
+                <i class="fa-solid fa-camera mr-1"></i> Aktifkan Kamera
+              </button>
+            </div>
 
-        <!-- 5. Kamera Swafoto (Selfie) -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">5. Swafoto Kehadiran (Wajib)</label>
-            <button type="button" onclick="startCamera()" class="text-xs font-semibold text-blue-600 hover:underline">
-              <i class="fa-solid fa-camera mr-1"></i> Aktifkan Kamera
-            </button>
-          </div>
+            <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center border border-slate-300">
+              <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover mirror-video hidden"></video>
+              <img id="capturedPreview" alt="Hasil Swafoto" class="w-full h-full object-cover hidden" />
+              <canvas id="watermarkCanvas" class="hidden"></canvas>
 
-          <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] flex items-center justify-center border border-slate-300">
-            <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover mirror-video hidden"></video>
-            <img id="capturedPreview" alt="Hasil Swafoto" class="w-full h-full object-cover hidden" />
-            <canvas id="watermarkCanvas" class="hidden"></canvas>
+              <div id="cameraPlaceholder" class="text-center p-6 text-slate-400">
+                <i class="fa-solid fa-camera-retro text-3xl mb-2"></i>
+                <p class="text-xs">Klik tombol <b>Aktifkan Kamera</b> untuk mengambil swafoto.</p>
+              </div>
+            </div>
 
-            <div id="cameraPlaceholder" class="text-center p-6 text-slate-400">
-              <i class="fa-solid fa-camera-retro text-3xl mb-2"></i>
-              <p class="text-xs">Klik tombol <b>Aktifkan Kamera</b> untuk mengambil swafoto.</p>
+            <div class="flex gap-2">
+              <button type="button" id="btnCapture" onclick="capturePhoto()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow transition">
+                <i class="fa-solid fa-camera mr-1.5"></i> Ambil Foto
+              </button>
+              <button type="button" id="btnRetake" onclick="retakePhoto()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
+                <i class="fa-solid fa-rotate-right mr-1.5"></i> Foto Ulang
+              </button>
             </div>
           </div>
+        </div>
 
-          <div class="flex gap-2">
-            <button type="button" id="btnCapture" onclick="capturePhoto()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow transition">
-              <i class="fa-solid fa-camera mr-1.5"></i> Ambil Foto
-            </button>
-            <button type="button" id="btnRetake" onclick="retakePhoto()" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition">
-              <i class="fa-solid fa-rotate-right mr-1.5"></i> Foto Ulang
-            </button>
+        <!-- ======================================================= -->
+        <!-- BLOK B: FORMULIR & LAMPIRAN SURAT (KHUSUS IZIN / SAKIT) -->
+        <!-- ======================================================= -->
+        <div id="izinSakitSection" class="hidden space-y-4 bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start gap-2.5 text-sky-900">
+            <i class="fa-solid fa-circle-info text-sky-600 mt-0.5"></i>
+            <p id="izinSakitGuideText" class="text-xs leading-relaxed">
+              Pengajuan <b>Izin / Sakit</b> dapat dikirim dari luar area sekolah. Wajib melampirkan foto surat izin atau surat keterangan dokter (JPG/PNG/PDF).
+            </p>
+          </div>
+
+          <!-- 4. Tanggal Izin / Sakit -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">4. Tanggal Izin / Sakit</label>
+            <input type="date" id="inputIzinDate" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <!-- 5. Alasan / Keterangan -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">5. Alasan / Keterangan Singkat (Wajib)</label>
+            <textarea id="inputIzinKeterangan" rows="2" placeholder="Contoh: Sakit demam, berobat di Puskesmas Loa Kulu / Izin menghadiri urusan keluarga" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <!-- 6. Upload Dokumen atau Foto Surat -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">6. Lampiran Foto / Dokumen Surat (Wajib)</label>
+            <label for="inputLampiranFile" class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-sky-300 rounded-xl bg-white hover:bg-sky-50 cursor-pointer transition text-center">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-600 mb-1.5"></i>
+              <span class="text-xs font-bold text-slate-700">Klik untuk Pilih File atau Foto Surat</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">Format: Foto (JPG, PNG) atau Dokumen PDF (Maks. 700 KB)</span>
+              <input id="inputLampiranFile" type="file" accept="image/*,application/pdf" onchange="handleLampiranUpload(event)" class="hidden" />
+            </label>
+
+            <!-- Pratinjau Lampiran -->
+            <div id="lampiranPreviewBox" class="hidden rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i id="lampiranFileIcon" class="fa-solid fa-file-image text-sky-600 text-lg"></i>
+                  <div class="truncate">
+                    <p id="lampiranFileName" class="text-xs font-bold text-slate-800 truncate">surat.jpg</p>
+                    <p id="lampiranFileInfo" class="text-[11px] text-slate-500">Siap dilampirkan</p>
+                  </div>
+                </div>
+                <button type="button" onclick="clearLampiran()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+                  Hapus
+                </button>
+              </div>
+              <img id="lampiranImgPreview" src="" alt="Pratinjau Surat" class="hidden w-full max-h-60 object-contain rounded-lg border border-slate-100 bg-slate-50" />
+            </div>
           </div>
         </div>
 
-        <!-- Tombol Kirim Presensi -->
+        <!-- Tombol Kirim Presensi / Pengajuan -->
         <button type="button" id="btnSubmitAbsen" onclick="submitAbsensi()" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-paper-plane"></i>
-          <span>KIRIM PRESENSI SEKARANG</span>
+          <span id="btnSubmitText">KIRIM PRESENSI SEKARANG</span>
         </button>
       </div>
     </section>
@@ -258,22 +322,26 @@
         </div>
 
         <!-- Ringkasan Statistik Harian -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 no-print">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 no-print">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Total Absen Masuk</p>
+            <p class="text-xs text-slate-500 font-semibold">Absen Masuk</p>
             <p id="statTotalMasuk" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Masuk Tepat Waktu</p>
+            <p class="text-xs text-slate-500 font-semibold">Tepat Waktu</p>
             <p id="statTepatWaktu" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Masuk Terlambat</p>
+            <p class="text-xs text-slate-500 font-semibold">Terlambat</p>
             <p id="statTerlambat" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Total Absen Pulang</p>
+            <p class="text-xs text-slate-500 font-semibold">Absen Pulang</p>
             <p id="statTotalPulang" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+            <p class="text-xs text-slate-500 font-semibold">Izin / Sakit</p>
+            <p id="statTotalIzinSakit" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
           </div>
         </div>
 
@@ -287,7 +355,7 @@
 
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-800">Laporan Kehadiran Harian Pegawai</h3>
+              <h3 class="font-bold text-base sm:text-lg text-slate-800">Laporan Kehadiran &amp; Ketidakhadiran Harian</h3>
               <p id="laporanSubtitle" class="text-xs text-slate-500">Tanggal: -</p>
             </div>
           </div>
@@ -300,9 +368,9 @@
                   <th class="py-3 px-3 font-bold">Nama &amp; NIP</th>
                   <th class="py-3 px-3 font-bold">Jenis</th>
                   <th class="py-3 px-3 font-bold">Waktu</th>
-                  <th class="py-3 px-3 font-bold">Status</th>
-                  <th class="py-3 px-3 font-bold">Jarak GPS</th>
-                  <th class="py-3 px-3 font-bold no-print">Swafoto</th>
+                  <th class="py-3 px-3 font-bold">Status / Keterangan</th>
+                  <th class="py-3 px-3 font-bold">Lokasi / Jarak</th>
+                  <th class="py-3 px-3 font-bold no-print">Bukti / Surat</th>
                 </tr>
               </thead>
               <tbody id="laporanTableBody" class="divide-y divide-slate-100">
@@ -383,14 +451,14 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Seluruh GTK aktif</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-semibold">Total Izin &amp; Sakit</p>
+            <p id="statBulanIzinSakit" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tercatat dengan surat</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-semibold">Total Keterlambatan</p>
             <p id="statBulanTerlambat" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi bulan ini</p>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500 font-semibold">Pegawai Hadir 100%</p>
-            <p id="statBulanDisiplin" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Tanpa alpa berjalan</p>
           </div>
         </div>
 
@@ -408,9 +476,11 @@
               <h3 id="bulananTitle" class="font-bold text-base sm:text-lg text-slate-800">Rekapitulasi Absensi Pegawai Per Bulan</h3>
               <p id="bulananSubtitle" class="text-xs text-slate-500">Periode: -</p>
             </div>
-            <div id="bulananLegenda" class="hidden flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <div id="bulananLegenda" class="hidden flex-wrap items-center gap-1.5 text-[11px] font-semibold">
               <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">H = Tepat Waktu</span>
               <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">T = Terlambat</span>
+              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">I = Izin</span>
+              <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">S = Sakit</span>
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">P = Hanya Pulang</span>
               <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600">L = Libur</span>
             </div>
@@ -695,16 +765,35 @@
     </div>
   </div>
 
-  <!-- MODAL PRATINJAU SWAFOTO -->
+  <!-- MODAL PRATINJAU SWAFOTO & SURAT IZIN/SAKIT -->
   <div id="photoPreviewModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h4 id="photoModalTitle" class="font-bold text-sm text-slate-800">Bukti Swafoto Presensi</h4>
-        <button onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h4 id="photoModalTitle" class="font-bold text-sm text-slate-800">Bukti Kehadiran / Lampiran Surat</h4>
+          <p id="photoModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <img id="photoModalImg" src="" alt="Bukti Foto" class="w-full rounded-xl border border-slate-200" />
+
+      <!-- Keterangan Izin / Sakit (Jika Ada) -->
+      <div id="photoModalNoteBox" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+        <span class="font-bold text-sky-900 block mb-0.5">Alasan / Keterangan:</span>
+        <p id="photoModalNoteText"></p>
+      </div>
+
+      <!-- Pratinjau Gambar -->
+      <img id="photoModalImg" src="" alt="Bukti Foto / Surat" class="hidden w-full max-h-[65vh] object-contain rounded-xl border border-slate-200 bg-slate-50" />
+
+      <!-- Pratinjau PDF -->
+      <div id="photoModalPdfBox" class="hidden space-y-2.5">
+        <iframe id="photoModalPdfFrame" src="" class="w-full h-72 rounded-xl border border-slate-200"></iframe>
+        <a id="photoModalDownloadBtn" href="#" download="Surat_Keterangan.pdf" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-download"></i> Unduh Dokumen Surat
+        </a>
+      </div>
     </div>
   </div>
 
@@ -782,6 +871,9 @@
       selectedAbsenType: "Masuk",
       currentGPS: null,
       capturedDataUrl: null,
+      lampiranDataUrl: null,
+      lampiranFileName: "",
+      lampiranMimeType: "",
       mediaStream: null,
       firebaseReady: false,
       db: null
@@ -868,6 +960,10 @@
     }
 
     function evaluateAttendanceStatus(type, dateObj = new Date()) {
+      if (type === "Izin" || type === "Sakit") {
+        return { allowed: true, status: "Surat Terlampir", badgeClass: "bg-sky-100 text-sky-800", reason: "" };
+      }
+
       const sched = getTodaySchedule(dateObj);
       if (sched.isHoliday) {
         return { allowed: false, status: "Hari Libur", badgeClass: "bg-slate-200 text-slate-700", reason: "Hari Minggu adalah hari libur, presensi reguler tidak dibuka." };
@@ -942,10 +1038,12 @@
       document.getElementById("infoJamMasuk").textContent = sched.isHoliday ? "Libur" : `${sched.masukMulai} - ${sched.masukAkhir}`;
       document.getElementById("infoJamPulang").textContent = sched.pulangLabel;
 
-      const evalRes = evaluateAttendanceStatus(appState.selectedAbsenType, now);
-      const badge = document.getElementById("statusPreviewBadge");
-      badge.textContent = evalRes.status;
-      badge.className = `px-2.5 py-0.5 rounded-md font-bold ${evalRes.badgeClass}`;
+      if (appState.selectedAbsenType === "Masuk" || appState.selectedAbsenType === "Pulang") {
+        const evalRes = evaluateAttendanceStatus(appState.selectedAbsenType, now);
+        const badge = document.getElementById("statusPreviewBadge");
+        badge.textContent = evalRes.status;
+        badge.className = `px-2.5 py-0.5 rounded-md font-bold ${evalRes.badgeClass}`;
+      }
     }
 
     async function initDatabase() {
@@ -1031,7 +1129,6 @@
       document.getElementById("printKtuName").textContent = s.ktuName;
       document.getElementById("printKtuNip").textContent = `NIP. ${s.ktuNip}`;
 
-      // Sinkronkan juga ke kop & tanda tangan cetak Rekap Bulanan
       document.getElementById("printBulananSchoolName").textContent = s.schoolName;
       document.getElementById("printBulananSchoolAddress").textContent = s.schoolAddress;
       document.getElementById("printBulananKepsekName").textContent = s.kepsekName;
@@ -1145,21 +1242,152 @@
       updateGPSStatusUI();
     };
 
+    // =========================================================================
+    // PILIH JENIS PRESENSI (MASUK / PULANG / IZIN / SAKIT)
+    // =========================================================================
     window.selectAbsenType = function (type) {
       appState.selectedAbsenType = type;
-      const btnMasuk = document.getElementById("btnTypeMasuk");
-      const btnPulang = document.getElementById("btnTypePulang");
 
-      if (type === "Masuk") {
-        btnMasuk.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold text-sm transition";
-        btnPulang.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm hover:border-slate-300 transition";
+      const styles = {
+        Masuk: "border-blue-600 bg-blue-50 text-blue-700",
+        Pulang: "border-indigo-600 bg-indigo-50 text-indigo-700",
+        Izin: "border-sky-600 bg-sky-50 text-sky-700",
+        Sakit: "border-purple-600 bg-purple-50 text-purple-700"
+      };
+      const defaultStyle = "border-slate-200 bg-white text-slate-600 hover:border-slate-300";
+
+      ["Masuk", "Pulang", "Izin", "Sakit"].forEach(t => {
+        const btn = document.getElementById(`btnType${t}`);
+        btn.className = `flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 font-bold text-xs sm:text-sm transition ${
+          t === type ? styles[t] : defaultStyle
+        }`;
+      });
+
+      const isLeave = type === "Izin" || type === "Sakit";
+      document.getElementById("realtimeStatusPreview").classList.toggle("hidden", isLeave);
+      document.getElementById("hadirSection").classList.toggle("hidden", isLeave);
+      document.getElementById("izinSakitSection").classList.toggle("hidden", !isLeave);
+
+      const submitBtn = document.getElementById("btnSubmitAbsen");
+      const submitText = document.getElementById("btnSubmitText");
+
+      if (isLeave) {
+        if (appState.mediaStream) {
+          appState.mediaStream.getTracks().forEach(t => t.stop());
+        }
+        submitBtn.className = type === "Sakit"
+          ? "w-full py-3.5 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+          : "w-full py-3.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2";
+        submitText.textContent = type === "Sakit" ? "KIRIM KETERANGAN SAKIT" : "KIRIM PENGAJUAN IZIN";
+
+        document.getElementById("izinSakitGuideText").innerHTML = type === "Sakit"
+          ? "Pengajuan <b>Keterangan Sakit</b> dapat dikirim dari rumah. Wajib melampirkan foto surat dokter atau surat pemberitahuan sakit (JPG/PNG/PDF)."
+          : "Pengajuan <b>Izin</b> dapat dikirim dari luar sekolah. Wajib melampirkan foto surat izin atau surat tugas resmi (JPG/PNG/PDF).";
       } else {
-        btnPulang.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold text-sm transition";
-        btnMasuk.className = "flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm hover:border-slate-300 transition";
+        submitBtn.className = "w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2";
+        submitText.textContent = "KIRIM PRESENSI SEKARANG";
+        updateClockAndSchedule();
       }
-      updateClockAndSchedule();
     };
 
+    // =========================================================================
+    // UPLOAD & KOMPRESI LAMPIRAN SURAT IZIN / SAKIT
+    // =========================================================================
+    window.handleLampiranUpload = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isPdf = file.type === "application/pdf";
+
+      if (!isImage && !isPdf) {
+        event.target.value = "";
+        return showAlert("Format Tidak Didukung", "Silakan unggah file berupa foto (JPG/PNG) atau dokumen PDF.", "warning");
+      }
+
+      if (isPdf && file.size > 700 * 1024) {
+        event.target.value = "";
+        return showAlert(
+          "Ukuran PDF Terlalu Besar",
+          "Ukuran file PDF maksimal 700 KB. Anda dapat memfoto surat tersebut langsung menggunakan kamera HP agar otomatis dikompresi.",
+          "warning"
+        );
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (isPdf) {
+          appState.lampiranDataUrl = e.target.result;
+          appState.lampiranFileName = file.name;
+          appState.lampiranMimeType = "application/pdf";
+          showLampiranPreviewUI();
+        } else {
+          // Kompresi gambar agar tajam terbaca namun ringan disimpan di Firebase
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+
+            appState.lampiranDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            appState.lampiranFileName = file.name;
+            appState.lampiranMimeType = "image/jpeg";
+            showLampiranPreviewUI();
+          };
+          img.src = e.target.result;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function showLampiranPreviewUI() {
+      const box = document.getElementById("lampiranPreviewBox");
+      const icon = document.getElementById("lampiranFileIcon");
+      const nameEl = document.getElementById("lampiranFileName");
+      const infoEl = document.getElementById("lampiranFileInfo");
+      const imgPrev = document.getElementById("lampiranImgPreview");
+
+      box.classList.remove("hidden");
+      nameEl.textContent = appState.lampiranFileName || "Lampiran_Surat";
+
+      if (appState.lampiranMimeType === "application/pdf") {
+        icon.className = "fa-solid fa-file-pdf text-rose-600 text-xl";
+        infoEl.textContent = "Dokumen PDF siap dikirim";
+        imgPrev.classList.add("hidden");
+      } else {
+        icon.className = "fa-solid fa-file-image text-sky-600 text-xl";
+        infoEl.textContent = "Foto surat terlampir & terkompresi";
+        imgPrev.src = appState.lampiranDataUrl;
+        imgPrev.classList.remove("hidden");
+      }
+    }
+
+    window.clearLampiran = function () {
+      appState.lampiranDataUrl = null;
+      appState.lampiranFileName = "";
+      appState.lampiranMimeType = "";
+      document.getElementById("inputLampiranFile").value = "";
+      document.getElementById("lampiranPreviewBox").classList.add("hidden");
+      document.getElementById("lampiranImgPreview").classList.add("hidden");
+    };
+
+    // =========================================================================
+    // KAMERA & SWAFOTO (MASUK / PULANG)
+    // =========================================================================
     window.startCamera = async function () {
       try {
         if (appState.mediaStream) {
@@ -1235,6 +1463,9 @@
       startCamera();
     };
 
+    // =========================================================================
+    // KIRIM PRESENSI ATAU PENGAJUAN IZIN / SAKIT
+    // =========================================================================
     window.submitAbsensi = async function () {
       const empId = document.getElementById("selectPegawai").value;
       const password = document.getElementById("inputPegawaiPassword").value.trim();
@@ -1251,7 +1482,90 @@
       }
 
       const now = new Date();
-      const evalRes = evaluateAttendanceStatus(appState.selectedAbsenType, now);
+      const timeStr = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+      const type = appState.selectedAbsenType;
+      const isLeave = type === "Izin" || type === "Sakit";
+
+      // Cabang 1: Pengajuan Izin atau Sakit
+      if (isLeave) {
+        const targetDate = document.getElementById("inputIzinDate").value || getTodayDateString(now);
+        const keterangan = document.getElementById("inputIzinKeterangan").value.trim();
+
+        if (!keterangan) {
+          return showAlert("Keterangan Wajib Diisi", `Silakan tuliskan alasan ${type.toLowerCase()} Anda secara singkat.`, "warning");
+        }
+        if (!appState.lampiranDataUrl) {
+          return showAlert("Lampiran Surat Wajib", `Silakan unggah foto surat atau dokumen PDF keterangan ${type.toLowerCase()}.`, "warning");
+        }
+
+        const alreadyLeave = appState.attendance.some(
+          a => a.employeeId === emp.id && a.date === targetDate && (a.type === "Izin" || a.type === "Sakit")
+        );
+        if (alreadyLeave) {
+          return showAlert(
+            "Pengajuan Sudah Ada",
+            `Anda sudah mengirimkan pengajuan Izin/Sakit untuk tanggal ${formatIndoDate(targetDate)}.`,
+            "info"
+          );
+        }
+
+        const recordId = `${targetDate}_${emp.id}_${type}`;
+        const dist = appState.currentGPS
+          ? calculateDistance(appState.currentGPS.lat, appState.currentGPS.lng, Number(appState.settings.lat), Number(appState.settings.lng))
+          : null;
+
+        const newLeaveAtt = {
+          id: recordId,
+          employeeId: emp.id,
+          employeeName: emp.nama,
+          employeeNip: emp.nip,
+          date: targetDate,
+          time: timeStr,
+          type: type,
+          statusHadir: `Surat ${type}`,
+          keterangan: keterangan,
+          fileName: appState.lampiranFileName,
+          mimeType: appState.lampiranMimeType,
+          distance: dist !== null ? dist : "-",
+          lat: appState.currentGPS ? appState.currentGPS.lat : null,
+          lng: appState.currentGPS ? appState.currentGPS.lng : null,
+          foto: appState.lampiranDataUrl
+        };
+
+        const btn = document.getElementById("btnSubmitAbsen");
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengirim Pengajuan ${type}...</span>`;
+
+        try {
+          if (appState.firebaseReady && appState.db) {
+            await setDoc(doc(appState.db, "siap_gtk_attendance", recordId), newLeaveAtt);
+          } else {
+            appState.attendance.push(newLeaveAtt);
+            localStorage.setItem("siap_gtk_attendance", JSON.stringify(appState.attendance));
+            renderLaporan();
+            renderRekapBulanan();
+          }
+
+          document.getElementById("inputPegawaiPassword").value = "";
+          document.getElementById("inputIzinKeterangan").value = "";
+          clearLampiran();
+
+          showAlert(
+            `Pengajuan ${type} Terkirim!`,
+            `Terima kasih ${emp.nama}. Pengajuan ${type} untuk tanggal ${formatIndoDate(targetDate)} beserta lampiran surat telah tercatat di sistem Tata Usaha.`,
+            "success"
+          );
+        } catch (err) {
+          showAlert("Gagal Menyimpan", "Terjadi kesalahan koneksi database: " + err.message, "error");
+        } finally {
+          btn.disabled = false;
+          selectAbsenType(type);
+        }
+        return;
+      }
+
+      // Cabang 2: Presensi Masuk / Pulang Normal
+      const evalRes = evaluateAttendanceStatus(type, now);
       if (!evalRes.allowed) {
         return showAlert("Di Luar Jam Presensi", evalRes.reason, "warning");
       }
@@ -1280,20 +1594,29 @@
       }
 
       const todayStr = getTodayDateString(now);
-      const alreadyExists = appState.attendance.some(
-        a => a.employeeId === emp.id && a.date === todayStr && a.type === appState.selectedAbsenType
+      const hasLeaveToday = appState.attendance.find(
+        a => a.employeeId === emp.id && a.date === todayStr && (a.type === "Izin" || a.type === "Sakit")
       );
-      if (alreadyExists) {
+      if (hasLeaveToday) {
         return showAlert(
-          "Presensi Sudah Tercatat",
-          `Anda sudah melakukan Absen ${appState.selectedAbsenType} pada hari ini (${formatIndoDate(todayStr)}).`,
+          `Status Hari Ini: ${hasLeaveToday.type}`,
+          `Anda sudah tercatat mengajukan ${hasLeaveToday.type} pada hari ini (${formatIndoDate(todayStr)}).`,
           "info"
         );
       }
 
-      const timeStr = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
-      const recordId = `${todayStr}_${emp.id}_${appState.selectedAbsenType}`;
+      const alreadyExists = appState.attendance.some(
+        a => a.employeeId === emp.id && a.date === todayStr && a.type === type
+      );
+      if (alreadyExists) {
+        return showAlert(
+          "Presensi Sudah Tercatat",
+          `Anda sudah melakukan Absen ${type} pada hari ini (${formatIndoDate(todayStr)}).`,
+          "info"
+        );
+      }
 
+      const recordId = `${todayStr}_${emp.id}_${type}`;
       const newAtt = {
         id: recordId,
         employeeId: emp.id,
@@ -1301,7 +1624,7 @@
         employeeNip: emp.nip,
         date: todayStr,
         time: timeStr,
-        type: appState.selectedAbsenType,
+        type: type,
         statusHadir: evalRes.status,
         distance: dist,
         lat: appState.currentGPS.lat,
@@ -1338,7 +1661,7 @@
         showAlert("Gagal Menyimpan", "Terjadi kesalahan koneksi database: " + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>KIRIM PRESENSI SEKARANG</span>`;
+        selectAbsenType(type);
       }
     };
 
@@ -1598,23 +1921,41 @@
       filtered.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 
       const masukList = filtered.filter(a => a.type === "Masuk");
+      const izinSakitList = filtered.filter(a => a.type === "Izin" || a.type === "Sakit");
+
       document.getElementById("statTotalMasuk").textContent = masukList.length;
       document.getElementById("statTepatWaktu").textContent = masukList.filter(a => a.statusHadir === "Tepat Waktu").length;
       document.getElementById("statTerlambat").textContent = masukList.filter(a => a.statusHadir === "Terlambat").length;
       document.getElementById("statTotalPulang").textContent = filtered.filter(a => a.type === "Pulang").length;
+      document.getElementById("statTotalIzinSakit").textContent = izinSakitList.length;
 
       const tbody = document.getElementById("laporanTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data presensi pada tanggal ${formatIndoDate(dateVal)}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data presensi atau pengajuan pada tanggal ${formatIndoDate(dateVal)}.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map((item, idx) => {
+        const isLeave = item.type === "Izin" || item.type === "Sakit";
+        const typeBadge =
+          item.type === "Izin" ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-xs font-bold">Izin</span>` :
+          item.type === "Sakit" ? `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-xs font-bold">Sakit</span>` :
+          `<span class="font-semibold text-slate-700">${item.type}</span>`;
+
         const statusColor =
           item.statusHadir === "Tepat Waktu" ? "bg-emerald-100 text-emerald-800" :
           item.statusHadir === "Terlambat" ? "bg-rose-100 text-rose-800" :
           item.statusHadir === "Pulang Awal" ? "bg-amber-100 text-amber-800" :
+          item.type === "Izin" ? "bg-sky-100 text-sky-800" :
+          item.type === "Sakit" ? "bg-purple-100 text-purple-800" :
           "bg-indigo-100 text-indigo-800";
+
+        const jarakText = isLeave
+          ? (typeof item.distance === "number" ? `${item.distance} m (Izin/Sakit)` : "Luar Sekolah")
+          : `${item.distance} meter`;
+
+        const btnLabel = isLeave ? "Lihat Surat" : "Lihat Foto";
+        const btnIcon = item.mimeType === "application/pdf" ? "fa-file-pdf" : (isLeave ? "fa-file-lines" : "fa-image");
 
         return `
           <tr class="hover:bg-slate-50">
@@ -1623,15 +1964,16 @@
               <p class="font-bold text-slate-800">${item.employeeName}</p>
               <p class="text-[11px] text-slate-500 font-mono">NIP: ${item.employeeNip || "-"}</p>
             </td>
-            <td class="py-2.5 px-3 font-semibold">${item.type}</td>
+            <td class="py-2.5 px-3">${typeBadge}</td>
             <td class="py-2.5 px-3 font-mono font-bold">${item.time}</td>
             <td class="py-2.5 px-3">
               <span class="px-2 py-0.5 rounded-md text-xs font-bold ${statusColor}">${item.statusHadir}</span>
+              ${item.keterangan ? `<p class="text-[11px] text-slate-600 mt-1 max-w-[220px] line-clamp-2">${item.keterangan}</p>` : ""}
             </td>
-            <td class="py-2.5 px-3 text-xs">${item.distance} meter</td>
+            <td class="py-2.5 px-3 text-xs">${jarakText}</td>
             <td class="py-2.5 px-3 no-print">
               ${item.foto
-                ? `<button onclick="viewPhoto('${item.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold"><i class="fa-solid fa-image mr-1"></i> Lihat</button>`
+                ? `<button onclick="viewPhoto('${item.id}')" class="px-2.5 py-1 rounded-lg ${isLeave ? "bg-sky-50 hover:bg-sky-100 text-sky-700" : "bg-blue-50 hover:bg-blue-100 text-blue-700"} text-xs font-bold whitespace-nowrap"><i class="fa-solid ${btnIcon} mr-1"></i> ${btnLabel}</button>`
                 : "-"}
             </td>
           </tr>
@@ -1655,7 +1997,7 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${yearStr}-${monthStr}-${String(d).padStart(2, "0")}`;
-        const dayOfWeek = new Date(year, month - 1, d).getDay(); // 0 = Minggu
+        const dayOfWeek = new Date(year, month - 1, d).getDay();
         const isSunday = dayOfWeek === 0;
         if (!isSunday) {
           totalHariKerjaBulan++;
@@ -1664,7 +2006,6 @@
         dayMeta.push({ day: d, dateStr, isSunday });
       }
 
-      // Filter pegawai sesuai status
       const monthRecords = appState.attendance.filter(a => (a.date || "").startsWith(monthVal));
       let targetEmployees = appState.employees.filter(emp => {
         const hasRecord = monthRecords.some(r => r.employeeId === emp.id);
@@ -1686,20 +2027,27 @@
         let terlambat = 0;
         let hadirPulang = 0;
         let pulangAwal = 0;
+        let izinCount = 0;
+        let sakitCount = 0;
 
         Object.values(byDate).forEach(rec => {
           if (rec.Masuk) {
             hadirMasuk++;
             if (rec.Masuk.statusHadir === "Tepat Waktu") tepatWaktu++;
             else if (rec.Masuk.statusHadir === "Terlambat") terlambat++;
+          } else if (rec.Sakit) {
+            sakitCount++;
+          } else if (rec.Izin) {
+            izinCount++;
           }
+
           if (rec.Pulang) {
             hadirPulang++;
             if (rec.Pulang.statusHadir === "Pulang Awal") pulangAwal++;
           }
         });
 
-        const alpa = Math.max(0, hariKerjaBerjalan - hadirMasuk);
+        const alpa = Math.max(0, hariKerjaBerjalan - hadirMasuk - izinCount - sakitCount);
         const persentase = hariKerjaBerjalan > 0 ? Math.round((hadirMasuk / hariKerjaBerjalan) * 100) : 0;
 
         return {
@@ -1711,6 +2059,8 @@
           terlambat,
           hadirPulang,
           pulangAwal,
+          izinCount,
+          sakitCount,
           alpa,
           persentase
         };
@@ -1749,14 +2099,14 @@
       // Statistik Kartu Atas
       document.getElementById("statBulanHariKerja").textContent = `${data.hariKerjaBerjalan}/${data.totalHariKerjaBulan}`;
       const totalTerlambatBulan = data.rows.reduce((sum, r) => sum + r.terlambat, 0);
-      const totalDisiplin = data.rows.filter(r => r.alpa === 0 && data.hariKerjaBerjalan > 0).length;
+      const totalIzinSakitBulan = data.rows.reduce((sum, r) => sum + r.izinCount + r.sakitCount, 0);
       const avgHadir = data.rows.length
         ? Math.round(data.rows.reduce((sum, r) => sum + r.persentase, 0) / data.rows.length)
         : 0;
 
       document.getElementById("statBulanRataHadir").textContent = `${avgHadir}%`;
+      document.getElementById("statBulanIzinSakit").textContent = totalIzinSakitBulan;
       document.getElementById("statBulanTerlambat").textContent = totalTerlambatBulan;
-      document.getElementById("statBulanDisiplin").textContent = totalDisiplin;
 
       const thead = document.getElementById("bulananThead");
       const tbody = document.getElementById("bulananTbody");
@@ -1768,21 +2118,22 @@
 
         thead.innerHTML = `
           <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-            <th class="py-3 px-3 font-bold">No</th>
-            <th class="py-3 px-3 font-bold">Nama Pegawai &amp; NIP</th>
-            <th class="py-3 px-3 font-bold">Status</th>
-            <th class="py-3 px-3 font-bold text-center">Hadir Masuk</th>
-            <th class="py-3 px-3 font-bold text-center">Tepat Waktu</th>
-            <th class="py-3 px-3 font-bold text-center">Terlambat</th>
-            <th class="py-3 px-3 font-bold text-center">Absen Pulang</th>
-            <th class="py-3 px-3 font-bold text-center">Pulang Awal</th>
-            <th class="py-3 px-3 font-bold text-center">Tanpa Ket.</th>
-            <th class="py-3 px-3 font-bold text-center">Kehadiran</th>
+            <th class="py-3 px-2.5 font-bold">No</th>
+            <th class="py-3 px-2.5 font-bold">Nama Pegawai &amp; NIP</th>
+            <th class="py-3 px-2.5 font-bold">Status</th>
+            <th class="py-3 px-2 font-bold text-center">Hadir</th>
+            <th class="py-3 px-2 font-bold text-center">Tepat Waktu</th>
+            <th class="py-3 px-2 font-bold text-center">Terlambat</th>
+            <th class="py-3 px-2 font-bold text-center">Pulang</th>
+            <th class="py-3 px-2 font-bold text-center">Izin</th>
+            <th class="py-3 px-2 font-bold text-center">Sakit</th>
+            <th class="py-3 px-2 font-bold text-center">Alpa</th>
+            <th class="py-3 px-2.5 font-bold text-center">Kehadiran</th>
           </tr>
         `;
 
         if (!data.rows.length) {
-          tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
           return;
         }
 
@@ -1794,21 +2145,22 @@
 
           return `
             <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 font-semibold">${r.no}</td>
-              <td class="py-2.5 px-3">
+              <td class="py-2.5 px-2.5 font-semibold">${r.no}</td>
+              <td class="py-2.5 px-2.5">
                 <p class="font-bold text-slate-800">${r.emp.nama}</p>
                 <p class="text-[11px] text-slate-500 font-mono">NIP: ${r.emp.nip || "-"}</p>
               </td>
-              <td class="py-2.5 px-3">
+              <td class="py-2.5 px-2.5">
                 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">${r.emp.status}</span>
               </td>
-              <td class="py-2.5 px-3 text-center font-bold text-blue-700">${r.hadirMasuk}</td>
-              <td class="py-2.5 px-3 text-center font-semibold text-emerald-700">${r.tepatWaktu}</td>
-              <td class="py-2.5 px-3 text-center font-semibold ${r.terlambat > 0 ? "text-rose-600" : "text-slate-400"}">${r.terlambat}</td>
-              <td class="py-2.5 px-3 text-center font-semibold text-indigo-700">${r.hadirPulang}</td>
-              <td class="py-2.5 px-3 text-center font-semibold ${r.pulangAwal > 0 ? "text-amber-600" : "text-slate-400"}">${r.pulangAwal}</td>
-              <td class="py-2.5 px-3 text-center font-bold ${r.alpa > 0 ? "text-rose-600" : "text-slate-400"}">${r.alpa}</td>
-              <td class="py-2.5 px-3 text-center">
+              <td class="py-2.5 px-2 text-center font-bold text-blue-700">${r.hadirMasuk}</td>
+              <td class="py-2.5 px-2 text-center font-semibold text-emerald-700">${r.tepatWaktu}</td>
+              <td class="py-2.5 px-2 text-center font-semibold ${r.terlambat > 0 ? "text-rose-600" : "text-slate-400"}">${r.terlambat}</td>
+              <td class="py-2.5 px-2 text-center font-semibold text-indigo-700">${r.hadirPulang}</td>
+              <td class="py-2.5 px-2 text-center font-bold ${r.izinCount > 0 ? "text-sky-600" : "text-slate-400"}">${r.izinCount}</td>
+              <td class="py-2.5 px-2 text-center font-bold ${r.sakitCount > 0 ? "text-purple-600" : "text-slate-400"}">${r.sakitCount}</td>
+              <td class="py-2.5 px-2 text-center font-bold ${r.alpa > 0 ? "text-rose-600" : "text-slate-400"}">${r.alpa}</td>
+              <td class="py-2.5 px-2.5 text-center">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${pctClass}">${r.persentase}%</span>
               </td>
             </tr>
@@ -1820,7 +2172,7 @@
         legenda.classList.add("flex");
 
         const dayHeaders = data.dayMeta.map(dm => `
-          <th class="py-2 px-1.5 text-center font-bold text-[11px] ${dm.isSunday ? "bg-rose-100 text-rose-700" : ""}">
+          <th class="py-2 px-1 text-center font-bold text-[11px] ${dm.isSunday ? "bg-rose-100 text-rose-700" : ""}">
             ${dm.day}
           </th>
         `).join("");
@@ -1828,16 +2180,18 @@
         thead.innerHTML = `
           <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
             <th class="py-2 px-2 font-bold text-xs">No</th>
-            <th class="py-2 px-2 font-bold text-xs min-w-[160px]">Nama Pegawai</th>
+            <th class="py-2 px-2 font-bold text-xs min-w-[155px]">Nama Pegawai</th>
             ${dayHeaders}
-            <th class="py-2 px-2 font-bold text-center text-xs bg-emerald-50 text-emerald-800">H</th>
-            <th class="py-2 px-2 font-bold text-center text-xs bg-rose-50 text-rose-800">T</th>
-            <th class="py-2 px-2 font-bold text-center text-xs bg-slate-200 text-slate-800">A</th>
+            <th class="py-2 px-1.5 font-bold text-center text-xs bg-emerald-50 text-emerald-800">H</th>
+            <th class="py-2 px-1.5 font-bold text-center text-xs bg-rose-50 text-rose-800">T</th>
+            <th class="py-2 px-1.5 font-bold text-center text-xs bg-sky-50 text-sky-800">I</th>
+            <th class="py-2 px-1.5 font-bold text-center text-xs bg-purple-50 text-purple-800">S</th>
+            <th class="py-2 px-1.5 font-bold text-center text-xs bg-slate-200 text-slate-800">A</th>
           </tr>
         `;
 
         if (!data.rows.length) {
-          tbody.innerHTML = `<tr><td colspan="${data.daysInMonth + 5}" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="${data.daysInMonth + 7}" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
           return;
         }
 
@@ -1854,6 +2208,12 @@
               }
               return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-rose-100 text-rose-800" title="Terlambat: ${rec.Masuk.time}">T</td>`;
             }
+            if (rec && rec.Sakit) {
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-purple-100 text-purple-800" title="Sakit: ${rec.Sakit.keterangan || "-"}">S</td>`;
+            }
+            if (rec && rec.Izin) {
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-sky-100 text-sky-800" title="Izin: ${rec.Izin.keterangan || "-"}">I</td>`;
+            }
             if (rec && rec.Pulang) {
               return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-amber-100 text-amber-800" title="Hanya Pulang: ${rec.Pulang.time}">P</td>`;
             }
@@ -1868,9 +2228,11 @@
               <td class="py-2 px-2 font-semibold text-xs">${r.no}</td>
               <td class="py-2 px-2 font-bold text-slate-800 text-xs whitespace-nowrap">${r.emp.nama}</td>
               ${dayCells}
-              <td class="py-2 px-2 text-center font-bold text-xs text-emerald-700 bg-emerald-50/50">${r.tepatWaktu}</td>
-              <td class="py-2 px-2 text-center font-bold text-xs text-rose-700 bg-rose-50/50">${r.terlambat}</td>
-              <td class="py-2 px-2 text-center font-bold text-xs text-slate-700 bg-slate-100/70">${r.alpa}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-xs text-emerald-700 bg-emerald-50/50">${r.tepatWaktu}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-xs text-rose-700 bg-rose-50/50">${r.terlambat}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-xs text-sky-700 bg-sky-50/50">${r.izinCount}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-xs text-purple-700 bg-purple-50/50">${r.sakitCount}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-xs text-slate-700 bg-slate-100/70">${r.alpa}</td>
             </tr>
           `;
         }).join("");
@@ -1899,8 +2261,9 @@
           "Tepat Waktu",
           "Terlambat",
           "Absen Pulang",
-          "Pulang Awal",
-          "Tanpa Keterangan",
+          "Izin",
+          "Sakit",
+          "Tanpa Keterangan (Alpa)",
           "Persentase Kehadiran (%)"
         ].join(","));
 
@@ -1915,7 +2278,8 @@
             r.tepatWaktu,
             r.terlambat,
             r.hadirPulang,
-            r.pulangAwal,
+            r.izinCount,
+            r.sakitCount,
             r.alpa,
             `${r.persentase}%`
           ].join(","));
@@ -1929,6 +2293,8 @@
           ...data.dayMeta.map(dm => `Tgl_${dm.day}`),
           "Tepat_Waktu",
           "Terlambat",
+          "Izin",
+          "Sakit",
           "Alpa"
         ];
         csvLines.push(header.join(","));
@@ -1938,6 +2304,8 @@
             if (dm.isSunday) return "L";
             const rec = r.byDate[dm.dateStr];
             if (rec && rec.Masuk) return rec.Masuk.statusHadir === "Tepat Waktu" ? "H" : "T";
+            if (rec && rec.Sakit) return "S";
+            if (rec && rec.Izin) return "I";
             if (rec && rec.Pulang) return "P";
             return dm.dateStr <= todayStr ? "-" : "";
           });
@@ -1948,6 +2316,8 @@
             ...dayCols,
             r.tepatWaktu,
             r.terlambat,
+            r.izinCount,
+            r.sakitCount,
             r.alpa
           ].join(","));
         });
@@ -1962,11 +2332,44 @@
       URL.revokeObjectURL(url);
     };
 
+    // =========================================================================
+    // MODAL PRATINJAU BUKTI SWAFOTO & DOKUMEN SURAT IZIN / SAKIT
+    // =========================================================================
     window.viewPhoto = function (attId) {
       const item = appState.attendance.find(a => a.id === attId);
       if (!item || !item.foto) return;
-      document.getElementById("photoModalTitle").textContent = `${item.employeeName} (${item.type} - ${item.time})`;
-      document.getElementById("photoModalImg").src = item.foto;
+
+      const isLeave = item.type === "Izin" || item.type === "Sakit";
+      document.getElementById("photoModalTitle").textContent = isLeave
+        ? `Surat Keterangan ${item.type} — ${item.employeeName}`
+        : `Bukti Swafoto — ${item.employeeName}`;
+      document.getElementById("photoModalSub").textContent =
+        `Tanggal: ${formatIndoDate(item.date)} • Pukul ${item.time}`;
+
+      const noteBox = document.getElementById("photoModalNoteBox");
+      if (item.keterangan) {
+        document.getElementById("photoModalNoteText").textContent = item.keterangan;
+        noteBox.classList.remove("hidden");
+      } else {
+        noteBox.classList.add("hidden");
+      }
+
+      const imgEl = document.getElementById("photoModalImg");
+      const pdfBox = document.getElementById("photoModalPdfBox");
+
+      if (item.mimeType === "application/pdf" || item.foto.startsWith("data:application/pdf")) {
+        imgEl.classList.add("hidden");
+        pdfBox.classList.remove("hidden");
+        document.getElementById("photoModalPdfFrame").src = item.foto;
+        const dlBtn = document.getElementById("photoModalDownloadBtn");
+        dlBtn.href = item.foto;
+        dlBtn.download = item.fileName || `Surat_${item.type}_${item.employeeName}.pdf`;
+      } else {
+        pdfBox.classList.add("hidden");
+        imgEl.src = item.foto;
+        imgEl.classList.remove("hidden");
+      }
+
       const modal = document.getElementById("photoPreviewModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -1976,6 +2379,7 @@
       const modal = document.getElementById("photoPreviewModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      document.getElementById("photoModalPdfFrame").src = "";
     };
 
     window.exportCSV = function () {
@@ -1984,7 +2388,7 @@
       if (!rows.length) {
         return showAlert("Data Kosong", "Tidak ada data presensi pada tanggal yang dipilih untuk diunduh.", "info");
       }
-      const header = ["No", "Tanggal", "Nama Pegawai", "NIP", "Jenis", "Waktu", "Status", "Jarak (m)"];
+      const header = ["No", "Tanggal", "Nama Pegawai", "NIP", "Jenis", "Waktu", "Status", "Keterangan", "Jarak (m)"];
       const csvLines = [header.join(",")];
       rows.forEach((r, i) => {
         csvLines.push([
@@ -1995,6 +2399,7 @@
           r.type,
           r.time,
           `"${r.statusHadir}"`,
+          `"${(r.keterangan || "-").replace(/"/g, '""')}"`,
           r.distance
         ].join(","));
       });
@@ -2063,7 +2468,9 @@
       modal.classList.remove("flex");
     };
 
-    document.getElementById("filterTanggal").value = getTodayDateString();
+    const todayInitial = getTodayDateString();
+    document.getElementById("filterTanggal").value = todayInitial;
+    document.getElementById("inputIzinDate").value = todayInitial;
     document.getElementById("filterBulan").value = getCurrentMonthString();
     updateClockAndSchedule();
     setInterval(updateClockAndSchedule, 1000);
