@@ -105,7 +105,7 @@
             <p id="infoJamMasuk" class="text-sm font-bold mt-0.5">07:00 - 07:30</p>
           </div>
           <div class="bg-white/10 rounded-xl p-2.5">
-            <p class="text-blue-200 font-medium"><i class="fa-solid fa-right-from-bracket mr-1"></i> Jadwal Pulang Hari Ini</p>
+            <p id="infoJamPulangLabel" class="text-blue-200 font-medium"><i class="fa-solid fa-right-from-bracket mr-1"></i> Jadwal Pulang Hari Ini</p>
             <p id="infoJamPulang" class="text-sm font-bold mt-0.5">14:30 - 16:00</p>
           </div>
         </div>
@@ -280,17 +280,20 @@
 
       <!-- Navigasi Tab Admin -->
       <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-2 no-print">
-        <button onclick="switchAdminTab('laporan')" id="tabBtnLaporan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">
+        <button onclick="switchAdminTab('laporan')" id="tabBtnLaporan" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">
           <i class="fa-solid fa-clipboard-list mr-1.5"></i> Laporan Harian
         </button>
-        <button onclick="switchAdminTab('bulanan')" id="tabBtnBulanan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button onclick="switchAdminTab('bulanan')" id="tabBtnBulanan" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           <i class="fa-solid fa-calendar-days mr-1.5"></i> Rekap Bulanan
         </button>
-        <button onclick="switchAdminTab('pegawai')" id="tabBtnPegawai" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button onclick="switchAdminTab('libur')" id="tabBtnLibur" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-calendar-xmark mr-1.5"></i> Hari Libur
+        </button>
+        <button onclick="switchAdminTab('pegawai')" id="tabBtnPegawai" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           <i class="fa-solid fa-users mr-1.5"></i> Data Pegawai
         </button>
-        <button onclick="switchAdminTab('pengaturan')" id="tabBtnPengaturan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
-          <i class="fa-solid fa-sliders mr-1.5"></i> Lokasi, Jadwal &amp; PIN
+        <button onclick="switchAdminTab('pengaturan')" id="tabBtnPengaturan" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-sliders mr-1.5"></i> Pengaturan
         </button>
       </div>
 
@@ -318,6 +321,17 @@
             <button onclick="printLaporan()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition">
               <i class="fa-solid fa-print mr-1.5"></i> Cetak Laporan
             </button>
+          </div>
+        </div>
+
+        <!-- Banner Informasi Jika Tanggal Laporan Adalah Hari Libur / Cuti Bersama -->
+        <div id="laporanHolidayBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-200/70 text-amber-800 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+          <div>
+            <p id="laporanHolidayTitle" class="font-bold text-xs sm:text-sm">Hari Libur Nasional / Cuti Bersama</p>
+            <p id="laporanHolidayDesc" class="text-xs text-amber-800 mt-0.5">-</p>
           </div>
         </div>
 
@@ -443,7 +457,7 @@
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-semibold">Hari Kerja Efektif</p>
             <p id="statBulanHariKerja" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Senin s.d. Sabtu</p>
+            <p id="statBulanHariKerjaNote" class="text-[11px] text-slate-400 mt-0.5">Dikurangi Minggu &amp; Libur</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-semibold">Rata-rata Kehadiran</p>
@@ -482,7 +496,8 @@
               <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">I = Izin</span>
               <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">S = Sakit</span>
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">P = Hanya Pulang</span>
-              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600">L = Libur</span>
+              <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800">LN/CB = Libur/Cuti</span>
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600">L = Minggu</span>
             </div>
           </div>
 
@@ -513,7 +528,86 @@
         </div>
       </div>
 
-      <!-- TAB 3: MANAJEMEN DATA PEGAWAI -->
+      <!-- TAB 3: KALENDER HARI LIBUR NASIONAL & CUTI BERSAMA -->
+      <div id="adminTabLibur" class="hidden space-y-5">
+        <!-- Form Tambah Hari Libur / Cuti Bersama -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="font-bold text-lg text-slate-800">Input Hari Libur Nasional &amp; Cuti Bersama</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tanggal yang didaftarkan otomatis menutup presensi reguler dan tidak dihitung sebagai hari kerja efektif pada rekap bulanan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Mulai</label>
+              <input type="date" id="holidayStartDate" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Selesai <span class="font-normal text-slate-400">(Opsional)</span></label>
+              <input type="date" id="holidayEndDate" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Hari Libur</label>
+              <select id="holidayJenis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="Libur Nasional">Libur Nasional</option>
+                <option value="Cuti Bersama">Cuti Bersama</option>
+                <option value="Libur Sekolah">Libur Khusus Sekolah</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan / Nama Libur</label>
+              <input type="text" id="holidayKeterangan" placeholder="Contoh: Hari Raya Natal / Cuti Bersama" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p class="text-[11px] text-slate-500">
+              <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Kosongkan <b>Tanggal Selesai</b> jika libur hanya 1 hari. Isi kedua tanggal untuk menambahkan rentang Cuti Bersama sekaligus.
+            </p>
+            <button type="button" onclick="saveHoliday()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i class="fa-solid fa-calendar-plus mr-1.5"></i> Simpan Hari Libur
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Hari Libur Tersimpan -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-base text-slate-800">Daftar Hari Libur &amp; Cuti Bersama Terdaftar</h4>
+              <p class="text-xs text-slate-500">Hari Minggu otomatis libur setiap pekan tanpa perlu didaftarkan.</p>
+            </div>
+            <div>
+              <select id="filterHolidayYear" onchange="renderHolidaysTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-white">
+                <option value="ALL">Semua Tahun</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">No</th>
+                  <th class="py-3 px-4 font-bold">Hari &amp; Tanggal</th>
+                  <th class="py-3 px-4 font-bold">Kategori</th>
+                  <th class="py-3 px-4 font-bold">Keterangan</th>
+                  <th class="py-3 px-4 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="holidaysTableBody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-slate-400">Belum ada data hari libur nasional atau cuti bersama.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: MANAJEMEN DATA PEGAWAI -->
       <div id="adminTabPegawai" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -542,7 +636,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: PENGATURAN LOKASI, JADWAL & PIN ADMIN -->
+      <!-- TAB 5: PENGATURAN LOKASI, JADWAL & PIN ADMIN -->
       <div id="adminTabPengaturan" class="hidden">
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-6">
           <div>
@@ -867,6 +961,7 @@
       settings: { ...DEFAULT_SETTINGS },
       employees: [],
       attendance: [],
+      holidays: [],
       isAdminMode: false,
       selectedAbsenType: "Masuk",
       currentGPS: null,
@@ -906,29 +1001,57 @@
       return `${d} ${BULAN_INDO[(m || 1) - 1]} ${y}`;
     }
 
+    function formatIndoDateWithDay(dateStr) {
+      if (!dateStr) return "-";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      return `${HARI_INDO[dt.getDay()]}, ${d} ${BULAN_INDO[(m || 1) - 1]} ${y}`;
+    }
+
     function formatIndoMonth(monthStr) {
       if (!monthStr) return "-";
       const [y, m] = monthStr.split("-").map(Number);
       return `${BULAN_INDO[(m || 1) - 1]} ${y}`;
     }
 
+    function getHolidayByDate(dateStr) {
+      return appState.holidays.find(h => h.date === dateStr) || null;
+    }
+
     function getTodaySchedule(dateObj = new Date()) {
+      const dateStr = getTodayDateString(dateObj);
+      const customHoliday = getHolidayByDate(dateStr);
+      if (customHoliday) {
+        return {
+          isHoliday: true,
+          holidayObj: customHoliday,
+          dayLabel: customHoliday.jenis || "Hari Libur",
+          masukMulai: null,
+          masukAkhir: null,
+          pulangMulai: null,
+          pulangAkhir: null,
+          pulangLabel: customHoliday.keterangan || "Libur Nasional / Cuti Bersama"
+        };
+      }
+
       const day = dateObj.getDay();
       const s = appState.settings;
       if (day === 0) {
         return {
           isHoliday: true,
+          holidayObj: null,
           dayLabel: "Hari Libur (Minggu)",
           masukMulai: s.jamMasukMulai,
           masukAkhir: s.jamMasukAkhir,
           pulangMulai: null,
           pulangAkhir: null,
-          pulangLabel: "Libur"
+          pulangLabel: "Libur Mingguan"
         };
       }
       if (day === 5) {
         return {
           isHoliday: false,
+          holidayObj: null,
           dayLabel: "Jadwal Jumat",
           masukMulai: s.jamMasukMulai,
           masukAkhir: s.jamMasukAkhir,
@@ -940,6 +1063,7 @@
       if (day === 6) {
         return {
           isHoliday: false,
+          holidayObj: null,
           dayLabel: "Jadwal Sabtu",
           masukMulai: s.jamMasukMulai,
           masukAkhir: s.jamMasukAkhir,
@@ -950,6 +1074,7 @@
       }
       return {
         isHoliday: false,
+        holidayObj: null,
         dayLabel: "Jadwal Senin - Kamis",
         masukMulai: s.jamMasukMulai,
         masukAkhir: s.jamMasukAkhir,
@@ -966,7 +1091,20 @@
 
       const sched = getTodaySchedule(dateObj);
       if (sched.isHoliday) {
-        return { allowed: false, status: "Hari Libur", badgeClass: "bg-slate-200 text-slate-700", reason: "Hari Minggu adalah hari libur, presensi reguler tidak dibuka." };
+        if (sched.holidayObj) {
+          return {
+            allowed: false,
+            status: sched.holidayObj.jenis,
+            badgeClass: "bg-orange-100 text-orange-800",
+            reason: `Hari ini adalah ${sched.holidayObj.jenis} (${sched.holidayObj.keterangan}). Presensi reguler tidak dibuka.`
+          };
+        }
+        return {
+          allowed: false,
+          status: "Hari Libur",
+          badgeClass: "bg-slate-200 text-slate-700",
+          reason: "Hari Minggu adalah hari libur, presensi reguler tidak dibuka."
+        };
       }
 
       const nowMin = dateObj.getHours() * 60 + dateObj.getMinutes();
@@ -1034,8 +1172,16 @@
       document.getElementById("liveClockText").textContent = jam;
 
       const sched = getTodaySchedule(now);
-      document.getElementById("dayScheduleBadge").textContent = sched.dayLabel;
+      const badgeSched = document.getElementById("dayScheduleBadge");
+      badgeSched.textContent = sched.dayLabel;
+      badgeSched.className = sched.holidayObj
+        ? "inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40"
+        : "inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-white border border-white/20";
+
       document.getElementById("infoJamMasuk").textContent = sched.isHoliday ? "Libur" : `${sched.masukMulai} - ${sched.masukAkhir}`;
+      document.getElementById("infoJamPulangLabel").innerHTML = sched.holidayObj
+        ? `<i class="fa-solid fa-calendar-day mr-1"></i> Keterangan Libur`
+        : `<i class="fa-solid fa-right-from-bracket mr-1"></i> Jadwal Pulang Hari Ini`;
       document.getElementById("infoJamPulang").textContent = sched.pulangLabel;
 
       if (appState.selectedAbsenType === "Masuk" || appState.selectedAbsenType === "Pulang") {
@@ -1093,6 +1239,15 @@
             renderRekapBulanan();
           }, (err) => console.error("Firestore attendance error:", err));
 
+          onSnapshot(collection(db, "siap_gtk_holidays"), (snap) => {
+            appState.holidays = snap.docs.map(d => d.data()).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+            updateClockAndSchedule();
+            updateHolidayYearFilter();
+            renderHolidaysTable();
+            renderLaporan();
+            renderRekapBulanan();
+          }, (err) => console.error("Firestore holidays error:", err));
+
           return;
         } catch (err) {
           console.error("Gagal koneksi Firebase:", err);
@@ -1112,9 +1267,14 @@
       const savedAtt = localStorage.getItem("siap_gtk_attendance");
       appState.attendance = savedAtt ? JSON.parse(savedAtt) : [];
 
+      const savedHolidays = localStorage.getItem("siap_gtk_holidays");
+      appState.holidays = savedHolidays ? JSON.parse(savedHolidays) : [];
+
       applySettingsToUI();
       renderEmployeeDropdowns();
       renderPegawaiTable();
+      updateHolidayYearFilter();
+      renderHolidaysTable();
       renderLaporan();
       renderRekapBulanan();
     }
@@ -1322,7 +1482,6 @@
           appState.lampiranMimeType = "application/pdf";
           showLampiranPreviewUI();
         } else {
-          // Kompresi gambar agar tajam terbaca namun ringan disimpan di Firebase
           const img = new Image();
           img.onload = function () {
             const maxDim = 960;
@@ -1491,6 +1650,15 @@
         const targetDate = document.getElementById("inputIzinDate").value || getTodayDateString(now);
         const keterangan = document.getElementById("inputIzinKeterangan").value.trim();
 
+        const holidayCheck = getHolidayByDate(targetDate);
+        if (holidayCheck) {
+          return showAlert(
+            "Tanggal Hari Libur",
+            `Tanggal ${formatIndoDate(targetDate)} terdaftar sebagai ${holidayCheck.jenis} (${holidayCheck.keterangan}), sehingga tidak perlu mengajukan ${type.toLowerCase()}.`,
+            "info"
+          );
+        }
+
         if (!keterangan) {
           return showAlert("Keterangan Wajib Diisi", `Silakan tuliskan alasan ${type.toLowerCase()} Anda secara singkat.`, "warning");
         }
@@ -1567,7 +1735,7 @@
       // Cabang 2: Presensi Masuk / Pulang Normal
       const evalRes = evaluateAttendanceStatus(type, now);
       if (!evalRes.allowed) {
-        return showAlert("Di Luar Jam Presensi", evalRes.reason, "warning");
+        return showAlert("Presensi Tidak Dibuka", evalRes.reason, "warning");
       }
 
       if (!appState.currentGPS) {
@@ -1700,6 +1868,7 @@
         document.getElementById("btnToggleView").innerHTML = `<i class="fa-solid fa-arrow-left"></i> <span>Kembali ke Absensi</span>`;
         renderLaporan();
         renderRekapBulanan();
+        renderHolidaysTable();
       } else {
         showAlert("PIN Salah", "PIN Administrator yang Anda masukkan tidak sesuai.", "error");
       }
@@ -1710,15 +1879,161 @@
     });
 
     window.switchAdminTab = function (tab) {
-      ["laporan", "bulanan", "pegawai", "pengaturan"].forEach(t => {
+      ["laporan", "bulanan", "libur", "pegawai", "pengaturan"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById(`adminTab${cap}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tabBtn${cap}`);
         btn.className = t === tab
-          ? "flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition"
-          : "flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+          ? "flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition"
+          : "flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
       });
       if (tab === "bulanan") renderRekapBulanan();
+      if (tab === "libur") renderHolidaysTable();
+    };
+
+    // =========================================================================
+    // MANAJEMEN HARI LIBUR NASIONAL & CUTI BERSAMA
+    // =========================================================================
+    function updateHolidayYearFilter() {
+      const sel = document.getElementById("filterHolidayYear");
+      const currentVal = sel.value || "ALL";
+      const years = new Set([String(new Date().getFullYear())]);
+      appState.holidays.forEach(h => {
+        if (h.date && h.date.length >= 4) years.add(h.date.slice(0, 4));
+      });
+      const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+      sel.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+        sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join("");
+      sel.value = Array.from(sel.options).some(o => o.value === currentVal) ? currentVal : "ALL";
+    }
+
+    window.renderHolidaysTable = function () {
+      const tbody = document.getElementById("holidaysTableBody");
+      const yearFilter = document.getElementById("filterHolidayYear").value || "ALL";
+
+      let list = [...appState.holidays].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      if (yearFilter !== "ALL") {
+        list = list.filter(h => (h.date || "").startsWith(yearFilter));
+      }
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data hari libur nasional atau cuti bersama terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((h, idx) => {
+        const badgeCls =
+          h.jenis === "Cuti Bersama" ? "bg-amber-100 text-amber-800" :
+          h.jenis === "Libur Sekolah" ? "bg-sky-100 text-sky-800" :
+          "bg-rose-100 text-rose-800";
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-semibold">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-slate-800">${formatIndoDateWithDay(h.date)}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeCls}">${h.jenis}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-700">${h.keterangan}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="confirmDeleteHoliday('${h.id}', '${formatIndoDate(h.date)} - ${h.keterangan.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.saveHoliday = async function () {
+      const startStr = document.getElementById("holidayStartDate").value;
+      const endStr = document.getElementById("holidayEndDate").value || startStr;
+      const jenis = document.getElementById("holidayJenis").value;
+      const keterangan = document.getElementById("holidayKeterangan").value.trim();
+
+      if (!startStr) {
+        return showAlert("Tanggal Belum Dipilih", "Silakan tentukan tanggal mulai hari libur.", "warning");
+      }
+      if (!keterangan) {
+        return showAlert("Keterangan Wajib Diisi", "Silakan isi nama hari libur nasional atau cuti bersama.", "warning");
+      }
+      if (endStr < startStr) {
+        return showAlert("Rentang Tanggal Salah", "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "warning");
+      }
+
+      // Bangun daftar tanggal dari startStr hingga endStr (maksimal 31 hari sekaligus)
+      const datesToAdd = [];
+      let cur = new Date(startStr + "T00:00:00");
+      const end = new Date(endStr + "T00:00:00");
+      while (cur <= end) {
+        datesToAdd.push(getTodayDateString(cur));
+        cur.setDate(cur.getDate() + 1);
+        if (datesToAdd.length > 31) {
+          return showAlert("Rentang Terlalu Panjang", "Maksimal penambahan rentang tanggal sekaligus adalah 31 hari.", "warning");
+        }
+      }
+
+      try {
+        for (const dStr of datesToAdd) {
+          const item = {
+            id: dStr,
+            date: dStr,
+            jenis,
+            keterangan
+          };
+          if (appState.firebaseReady && appState.db) {
+            await setDoc(doc(appState.db, "siap_gtk_holidays", dStr), item);
+          } else {
+            const idx = appState.holidays.findIndex(h => h.id === dStr);
+            if (idx >= 0) appState.holidays[idx] = item;
+            else appState.holidays.push(item);
+          }
+        }
+
+        if (!appState.firebaseReady) {
+          appState.holidays.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+          localStorage.setItem("siap_gtk_holidays", JSON.stringify(appState.holidays));
+          updateClockAndSchedule();
+          updateHolidayYearFilter();
+          renderHolidaysTable();
+          renderLaporan();
+          renderRekapBulanan();
+        }
+
+        document.getElementById("holidayEndDate").value = "";
+        document.getElementById("holidayKeterangan").value = "";
+
+        showAlert(
+          "Hari Libur Tersimpan",
+          datesToAdd.length > 1
+            ? `${datesToAdd.length} hari (${formatIndoDate(startStr)} s.d. ${formatIndoDate(endStr)}) berhasil dicatat sebagai ${jenis}.`
+            : `Tanggal ${formatIndoDate(startStr)} berhasil dicatat sebagai ${jenis} (${keterangan}).`,
+          "success"
+        );
+      } catch (err) {
+        showAlert("Gagal Menyimpan", err.message, "error");
+      }
+    };
+
+    window.confirmDeleteHoliday = function (id, label) {
+      showConfirm("Hapus Hari Libur", `Hapus jadwal libur "${label}"? Tanggal tersebut akan kembali dihitung sebagai hari kerja biasa.`, async () => {
+        try {
+          if (appState.firebaseReady && appState.db) {
+            await deleteDoc(doc(appState.db, "siap_gtk_holidays", id));
+          } else {
+            appState.holidays = appState.holidays.filter(h => h.id !== id);
+            localStorage.setItem("siap_gtk_holidays", JSON.stringify(appState.holidays));
+            updateClockAndSchedule();
+            updateHolidayYearFilter();
+            renderHolidaysTable();
+            renderLaporan();
+            renderRekapBulanan();
+          }
+          showAlert("Terhapus", "Data hari libur berhasil dihapus.", "success");
+        } catch (err) {
+          showAlert("Gagal Menghapus", err.message, "error");
+        }
+      });
     };
 
     // =========================================================================
@@ -1911,7 +2226,19 @@
       const dateVal = document.getElementById("filterTanggal").value || getTodayDateString();
       const empFilter = document.getElementById("filterPegawai").value || "ALL";
 
-      document.getElementById("laporanSubtitle").textContent = `Tanggal: ${formatIndoDate(dateVal)}`;
+      const holidayObj = getHolidayByDate(dateVal);
+      const banner = document.getElementById("laporanHolidayBanner");
+      if (holidayObj) {
+        banner.classList.remove("hidden");
+        document.getElementById("laporanHolidayTitle").textContent = `Kalender Sekolah: ${holidayObj.jenis}`;
+        document.getElementById("laporanHolidayDesc").textContent = `${formatIndoDateWithDay(dateVal)} — ${holidayObj.keterangan}`;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      document.getElementById("laporanSubtitle").textContent = holidayObj
+        ? `Tanggal: ${formatIndoDate(dateVal)} (${holidayObj.jenis}: ${holidayObj.keterangan})`
+        : `Tanggal: ${formatIndoDate(dateVal)}`;
       document.getElementById("printSignDate").textContent = `Loa Kulu, ${formatIndoDate(dateVal)}`;
 
       let filtered = appState.attendance.filter(a => a.date === dateVal);
@@ -1993,17 +2320,24 @@
 
       let totalHariKerjaBulan = 0;
       let hariKerjaBerjalan = 0;
+      let jumlahLiburNasional = 0;
       const dayMeta = [];
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${yearStr}-${monthStr}-${String(d).padStart(2, "0")}`;
         const dayOfWeek = new Date(year, month - 1, d).getDay();
         const isSunday = dayOfWeek === 0;
-        if (!isSunday) {
+        const holidayObj = getHolidayByDate(dateStr);
+
+        if (!isSunday && holidayObj) {
+          jumlahLiburNasional++;
+        }
+
+        if (!isSunday && !holidayObj) {
           totalHariKerjaBulan++;
           if (dateStr <= todayStr) hariKerjaBerjalan++;
         }
-        dayMeta.push({ day: d, dateStr, isSunday });
+        dayMeta.push({ day: d, dateStr, isSunday, holidayObj });
       }
 
       const monthRecords = appState.attendance.filter(a => (a.date || "").startsWith(monthVal));
@@ -2030,14 +2364,15 @@
         let izinCount = 0;
         let sakitCount = 0;
 
-        Object.values(byDate).forEach(rec => {
+        Object.entries(byDate).forEach(([dStr, rec]) => {
+          const isHol = Boolean(getHolidayByDate(dStr));
           if (rec.Masuk) {
             hadirMasuk++;
             if (rec.Masuk.statusHadir === "Tepat Waktu") tepatWaktu++;
             else if (rec.Masuk.statusHadir === "Terlambat") terlambat++;
-          } else if (rec.Sakit) {
+          } else if (!isHol && rec.Sakit) {
             sakitCount++;
-          } else if (rec.Izin) {
+          } else if (!isHol && rec.Izin) {
             izinCount++;
           }
 
@@ -2048,7 +2383,7 @@
         });
 
         const alpa = Math.max(0, hariKerjaBerjalan - hadirMasuk - izinCount - sakitCount);
-        const persentase = hariKerjaBerjalan > 0 ? Math.round((hadirMasuk / hariKerjaBerjalan) * 100) : 0;
+        const persentase = hariKerjaBerjalan > 0 ? Math.round((hadirMasuk / hariKerjaBerjalan) * 100) : 100;
 
         return {
           no: idx + 1,
@@ -2072,6 +2407,7 @@
         dayMeta,
         totalHariKerjaBulan,
         hariKerjaBerjalan,
+        jumlahLiburNasional,
         rows
       };
     }
@@ -2086,18 +2422,24 @@
 
       const data = buildMonthlyRecapData(monthVal, statusFilter);
       const statusLabel = statusFilter === "ALL" ? "Semua Status GTK" : `Status: ${statusFilter}`;
+      const liburInfo = data.jumlahLiburNasional > 0 ? ` • Libur Nas/Cuti: ${data.jumlahLiburNasional} hari` : "";
 
       document.getElementById("bulananTitle").textContent =
         mode === "matriks"
           ? "Matriks Kehadiran Harian Pegawai Per Bulan"
           : "Rekapitulasi Kehadiran Pegawai Per Bulan";
       document.getElementById("bulananSubtitle").textContent =
-        `Periode: ${formatIndoMonth(monthVal)} (${statusLabel}) • Hari Kerja Berjalan: ${data.hariKerjaBerjalan} dari ${data.totalHariKerjaBulan} hari`;
+        `Periode: ${formatIndoMonth(monthVal)} (${statusLabel}) • Hari Kerja Berjalan: ${data.hariKerjaBerjalan} dari ${data.totalHariKerjaBulan} hari${liburInfo}`;
       document.getElementById("printBulananSignDate").textContent =
         `Loa Kulu, ${formatIndoDate(getTodayDateString())}`;
 
       // Statistik Kartu Atas
       document.getElementById("statBulanHariKerja").textContent = `${data.hariKerjaBerjalan}/${data.totalHariKerjaBulan}`;
+      document.getElementById("statBulanHariKerjaNote").textContent =
+        data.jumlahLiburNasional > 0
+          ? `Termasuk potongan ${data.jumlahLiburNasional} libur/cuti`
+          : "Senin s.d. Sabtu (non-libur)";
+
       const totalTerlambatBulan = data.rows.reduce((sum, r) => sum + r.terlambat, 0);
       const totalIzinSakitBulan = data.rows.reduce((sum, r) => sum + r.izinCount + r.sakitCount, 0);
       const avgHadir = data.rows.length
@@ -2171,11 +2513,15 @@
         legenda.classList.remove("hidden");
         legenda.classList.add("flex");
 
-        const dayHeaders = data.dayMeta.map(dm => `
-          <th class="py-2 px-1 text-center font-bold text-[11px] ${dm.isSunday ? "bg-rose-100 text-rose-700" : ""}">
-            ${dm.day}
-          </th>
-        `).join("");
+        const dayHeaders = data.dayMeta.map(dm => {
+          const headCls = dm.isSunday
+            ? "bg-rose-100 text-rose-700"
+            : dm.holidayObj
+              ? "bg-orange-100 text-orange-800"
+              : "";
+          const titleAttr = dm.holidayObj ? `title="${dm.holidayObj.jenis}: ${dm.holidayObj.keterangan}"` : "";
+          return `<th class="py-2 px-1 text-center font-bold text-[11px] ${headCls}" ${titleAttr}>${dm.day}</th>`;
+        }).join("");
 
         thead.innerHTML = `
           <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
@@ -2199,7 +2545,11 @@
         tbody.innerHTML = data.rows.map(r => {
           const dayCells = data.dayMeta.map(dm => {
             if (dm.isSunday) {
-              return `<td class="py-1.5 px-1 text-center text-[10px] font-bold bg-rose-50 text-rose-400">L</td>`;
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-bold bg-rose-50 text-rose-400" title="Hari Minggu">L</td>`;
+            }
+            if (dm.holidayObj) {
+              const code = dm.holidayObj.jenis === "Cuti Bersama" ? "CB" : "LN";
+              return `<td class="py-1.5 px-0.5 text-center text-[9px] font-extrabold bg-orange-100 text-orange-800" title="${dm.holidayObj.jenis}: ${dm.holidayObj.keterangan}">${code}</td>`;
             }
             const rec = r.byDate[dm.dateStr];
             if (rec && rec.Masuk) {
@@ -2302,6 +2652,7 @@
         data.rows.forEach(r => {
           const dayCols = data.dayMeta.map(dm => {
             if (dm.isSunday) return "L";
+            if (dm.holidayObj) return dm.holidayObj.jenis === "Cuti Bersama" ? "CB" : "LN";
             const rec = r.byDate[dm.dateStr];
             if (rec && rec.Masuk) return rec.Masuk.statusHadir === "Tepat Waktu" ? "H" : "T";
             if (rec && rec.Sakit) return "S";
@@ -2471,6 +2822,7 @@
     const todayInitial = getTodayDateString();
     document.getElementById("filterTanggal").value = todayInitial;
     document.getElementById("inputIzinDate").value = todayInitial;
+    document.getElementById("holidayStartDate").value = todayInitial;
     document.getElementById("filterBulan").value = getCurrentMonthString();
     updateClockAndSchedule();
     setInterval(updateClockAndSchedule, 1000);
