@@ -37,11 +37,11 @@
       table {
         width: 100% !important;
         border-collapse: collapse !important;
-        font-size: 11px !important;
+        font-size: 10px !important;
       }
       th, td {
         border: 1px solid #334155 !important;
-        padding: 6px 8px !important;
+        padding: 4px 5px !important;
       }
     }
   </style>
@@ -216,18 +216,21 @@
 
       <!-- Navigasi Tab Admin -->
       <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap gap-2 no-print">
-        <button onclick="switchAdminTab('laporan')" id="tabBtnLaporan" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">
-          <i class="fa-solid fa-clipboard-list mr-1.5"></i> Laporan Absensi
+        <button onclick="switchAdminTab('laporan')" id="tabBtnLaporan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition">
+          <i class="fa-solid fa-clipboard-list mr-1.5"></i> Laporan Harian
         </button>
-        <button onclick="switchAdminTab('pegawai')" id="tabBtnPegawai" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button onclick="switchAdminTab('bulanan')" id="tabBtnBulanan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          <i class="fa-solid fa-calendar-days mr-1.5"></i> Rekap Bulanan
+        </button>
+        <button onclick="switchAdminTab('pegawai')" id="tabBtnPegawai" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           <i class="fa-solid fa-users mr-1.5"></i> Data Pegawai
         </button>
-        <button onclick="switchAdminTab('pengaturan')" id="tabBtnPengaturan" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+        <button onclick="switchAdminTab('pengaturan')" id="tabBtnPengaturan" class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
           <i class="fa-solid fa-sliders mr-1.5"></i> Lokasi, Jadwal &amp; PIN
         </button>
       </div>
 
-      <!-- TAB 1: LAPORAN ABSENSI -->
+      <!-- TAB 1: LAPORAN ABSENSI HARIAN -->
       <div id="adminTabLaporan" class="space-y-4">
         <!-- Filter & Aksi -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-end justify-between gap-4 no-print">
@@ -254,7 +257,7 @@
           </div>
         </div>
 
-        <!-- Ringkasan Statistik -->
+        <!-- Ringkasan Statistik Harian -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 no-print">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <p class="text-xs text-slate-500 font-semibold">Total Absen Masuk</p>
@@ -274,9 +277,8 @@
           </div>
         </div>
 
-        <!-- Area Cetak Laporan Resmi -->
+        <!-- Area Cetak Laporan Harian Resmi -->
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 print-area">
-          <!-- Kop Surat (Muncul saat dicetak) -->
           <div class="hidden print-only border-b-2 border-slate-900 pb-3 mb-4 text-center">
             <p class="text-xs font-bold uppercase tracking-widest">Pemerintah Kabupaten / Dinas Pendidikan</p>
             <h2 id="printSchoolName" class="text-xl font-extrabold uppercase mt-0.5">SMP NEGERI 10 LOA KULU</h2>
@@ -285,7 +287,7 @@
 
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-800">Rekapitulasi Kehadiran Pegawai</h3>
+              <h3 class="font-bold text-base sm:text-lg text-slate-800">Laporan Kehadiran Harian Pegawai</h3>
               <p id="laporanSubtitle" class="text-xs text-slate-500">Tanggal: -</p>
             </div>
           </div>
@@ -311,7 +313,6 @@
             </table>
           </div>
 
-          <!-- Kolom Tanda Tangan Resmi (Muncul saat dicetak) -->
           <div class="hidden print-only mt-10 grid grid-cols-2 gap-8 text-xs">
             <div class="text-center">
               <p>Mengetahui,</p>
@@ -331,7 +332,118 @@
         </div>
       </div>
 
-      <!-- TAB 2: MANAJEMEN DATA PEGAWAI -->
+      <!-- TAB 2: REKAPITULASI ABSENSI BULANAN -->
+      <div id="adminTabBulanan" class="hidden space-y-4">
+        <!-- Filter & Aksi Bulanan -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-end justify-between gap-4 no-print">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Bulan &amp; Tahun</label>
+              <input type="month" id="filterBulan" onchange="renderRekapBulanan()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Status Kepegawaian</label>
+              <select id="filterBulananStatus" onchange="renderRekapBulanan()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="ALL">Semua Status</option>
+                <option value="PNS">PNS</option>
+                <option value="PPPK">PPPK</option>
+                <option value="GTT">GTT</option>
+                <option value="PTT">PTT</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Format Tampilan</label>
+              <select id="filterBulananMode" onchange="renderRekapBulanan()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="ringkasan">Ringkasan Per Pegawai</option>
+                <option value="matriks">Matriks Tanggal (1–31)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="exportBulananCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i class="fa-solid fa-file-excel mr-1.5"></i> Export Rekap CSV
+            </button>
+            <button onclick="printLaporan()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <i class="fa-solid fa-print mr-1.5"></i> Cetak Rekap
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik Bulanan -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 no-print">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-semibold">Hari Kerja Efektif</p>
+            <p id="statBulanHariKerja" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Senin s.d. Sabtu</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-semibold">Rata-rata Kehadiran</p>
+            <p id="statBulanRataHadir" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Seluruh GTK aktif</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-semibold">Total Keterlambatan</p>
+            <p id="statBulanTerlambat" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi bulan ini</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500 font-semibold">Pegawai Hadir 100%</p>
+            <p id="statBulanDisiplin" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tanpa alpa berjalan</p>
+          </div>
+        </div>
+
+        <!-- Area Cetak Rekap Bulanan Resmi -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 print-area">
+          <!-- Kop Surat Cetak -->
+          <div class="hidden print-only border-b-2 border-slate-900 pb-3 mb-4 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest">Pemerintah Kabupaten / Dinas Pendidikan</p>
+            <h2 id="printBulananSchoolName" class="text-xl font-extrabold uppercase mt-0.5">SMP NEGERI 10 LOA KULU</h2>
+            <p id="printBulananSchoolAddress" class="text-xs text-slate-700 mt-0.5">Kec. Loa Kulu, Kab. Kutai Kartanegara</p>
+          </div>
+
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="bulananTitle" class="font-bold text-base sm:text-lg text-slate-800">Rekapitulasi Absensi Pegawai Per Bulan</h3>
+              <p id="bulananSubtitle" class="text-xs text-slate-500">Periode: -</p>
+            </div>
+            <div id="bulananLegenda" class="hidden flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">H = Tepat Waktu</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">T = Terlambat</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">P = Hanya Pulang</span>
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600">L = Libur</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead id="bulananThead"></thead>
+              <tbody id="bulananTbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Kolom Tanda Tangan Cetak Bulanan -->
+          <div class="hidden print-only mt-10 grid grid-cols-2 gap-8 text-xs">
+            <div class="text-center">
+              <p>Mengetahui,</p>
+              <p class="font-bold">Kepala Sekolah</p>
+              <div class="h-16"></div>
+              <p id="printBulananKepsekName" class="font-bold underline">Nama Kepala Sekolah</p>
+              <p id="printBulananKepsekNip">NIP. -</p>
+            </div>
+            <div class="text-center">
+              <p id="printBulananSignDate">Loa Kulu, -</p>
+              <p class="font-bold">Kepala Tata Usaha / Admin</p>
+              <div class="h-16"></div>
+              <p id="printBulananKtuName" class="font-bold underline">Nama Kepala TU</p>
+              <p id="printBulananKtuNip">NIP. -</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MANAJEMEN DATA PEGAWAI -->
       <div id="adminTabPegawai" class="hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -360,7 +472,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: PENGATURAN LOKASI, JADWAL & PIN ADMIN -->
+      <!-- TAB 4: PENGATURAN LOKASI, JADWAL & PIN ADMIN -->
       <div id="adminTabPengaturan" class="hidden">
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-6">
           <div>
@@ -690,10 +802,22 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getCurrentMonthString(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
     function formatIndoDate(dateStr) {
       if (!dateStr) return "-";
       const [y, m, d] = dateStr.split("-").map(Number);
       return `${d} ${BULAN_INDO[(m || 1) - 1]} ${y}`;
+    }
+
+    function formatIndoMonth(monthStr) {
+      if (!monthStr) return "-";
+      const [y, m] = monthStr.split("-").map(Number);
+      return `${BULAN_INDO[(m || 1) - 1]} ${y}`;
     }
 
     function getTodaySchedule(dateObj = new Date()) {
@@ -861,12 +985,14 @@
               appState.employees = snap.docs.map(d => d.data()).sort((a, b) => a.nama.localeCompare(b.nama));
               renderEmployeeDropdowns();
               renderPegawaiTable();
+              renderRekapBulanan();
             }
           }, (err) => console.error("Firestore employees error:", err));
 
           onSnapshot(collection(db, "siap_gtk_attendance"), (snap) => {
             appState.attendance = snap.docs.map(d => d.data());
             renderLaporan();
+            renderRekapBulanan();
           }, (err) => console.error("Firestore attendance error:", err));
 
           return;
@@ -892,6 +1018,7 @@
       renderEmployeeDropdowns();
       renderPegawaiTable();
       renderLaporan();
+      renderRekapBulanan();
     }
 
     function applySettingsToUI() {
@@ -903,6 +1030,14 @@
       document.getElementById("printKepsekNip").textContent = `NIP. ${s.kepsekNip}`;
       document.getElementById("printKtuName").textContent = s.ktuName;
       document.getElementById("printKtuNip").textContent = `NIP. ${s.ktuNip}`;
+
+      // Sinkronkan juga ke kop & tanda tangan cetak Rekap Bulanan
+      document.getElementById("printBulananSchoolName").textContent = s.schoolName;
+      document.getElementById("printBulananSchoolAddress").textContent = s.schoolAddress;
+      document.getElementById("printBulananKepsekName").textContent = s.kepsekName;
+      document.getElementById("printBulananKepsekNip").textContent = `NIP. ${s.kepsekNip}`;
+      document.getElementById("printBulananKtuName").textContent = s.ktuName;
+      document.getElementById("printBulananKtuNip").textContent = `NIP. ${s.ktuNip}`;
 
       document.getElementById("setSchoolName").value = s.schoolName;
       document.getElementById("setSchoolAddress").value = s.schoolAddress;
@@ -1185,6 +1320,7 @@
           appState.attendance.push(newAtt);
           localStorage.setItem("siap_gtk_attendance", JSON.stringify(appState.attendance));
           renderLaporan();
+          renderRekapBulanan();
         }
 
         document.getElementById("inputPegawaiPassword").value = "";
@@ -1240,6 +1376,7 @@
         document.getElementById("adminView").classList.remove("hidden");
         document.getElementById("btnToggleView").innerHTML = `<i class="fa-solid fa-arrow-left"></i> <span>Kembali ke Absensi</span>`;
         renderLaporan();
+        renderRekapBulanan();
       } else {
         showAlert("PIN Salah", "PIN Administrator yang Anda masukkan tidak sesuai.", "error");
       }
@@ -1250,14 +1387,15 @@
     });
 
     window.switchAdminTab = function (tab) {
-      ["laporan", "pegawai", "pengaturan"].forEach(t => {
+      ["laporan", "bulanan", "pegawai", "pengaturan"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById(`adminTab${cap}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tabBtn${cap}`);
         btn.className = t === tab
-          ? "flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition"
-          : "flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+          ? "flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white transition"
+          : "flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
       });
+      if (tab === "bulanan") renderRekapBulanan();
     };
 
     // =========================================================================
@@ -1355,6 +1493,7 @@
           localStorage.setItem("siap_gtk_employees", JSON.stringify(appState.employees));
           renderEmployeeDropdowns();
           renderPegawaiTable();
+          renderRekapBulanan();
         }
         closeFormPegawai();
         showAlert("Tersimpan", "Data pegawai berhasil disimpan.", "success");
@@ -1373,6 +1512,7 @@
             localStorage.setItem("siap_gtk_employees", JSON.stringify(appState.employees));
             renderEmployeeDropdowns();
             renderPegawaiTable();
+            renderRekapBulanan();
           }
           showAlert("Terhapus", "Data pegawai berhasil dihapus.", "success");
         } catch (err) {
@@ -1442,7 +1582,7 @@
     };
 
     // =========================================================================
-    // LAPORAN, EXPORT CSV & CETAK RESMI
+    // LAPORAN HARIAN, EXPORT CSV & CETAK RESMI
     // =========================================================================
     window.renderLaporan = function () {
       const dateVal = document.getElementById("filterTanggal").value || getTodayDateString();
@@ -1499,6 +1639,329 @@
       }).join("");
     };
 
+    // =========================================================================
+    // REKAPITULASI ABSENSI PER BULAN (RINGKASAN & MATRIKS TANGGAL 1-31)
+    // =========================================================================
+    function buildMonthlyRecapData(monthVal, statusFilter) {
+      const [yearStr, monthStr] = monthVal.split("-");
+      const year = parseInt(yearStr, 10);
+      const month = parseInt(monthStr, 10);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const todayStr = getTodayDateString();
+
+      let totalHariKerjaBulan = 0;
+      let hariKerjaBerjalan = 0;
+      const dayMeta = [];
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${yearStr}-${monthStr}-${String(d).padStart(2, "0")}`;
+        const dayOfWeek = new Date(year, month - 1, d).getDay(); // 0 = Minggu
+        const isSunday = dayOfWeek === 0;
+        if (!isSunday) {
+          totalHariKerjaBulan++;
+          if (dateStr <= todayStr) hariKerjaBerjalan++;
+        }
+        dayMeta.push({ day: d, dateStr, isSunday });
+      }
+
+      // Filter pegawai sesuai status
+      const monthRecords = appState.attendance.filter(a => (a.date || "").startsWith(monthVal));
+      let targetEmployees = appState.employees.filter(emp => {
+        const hasRecord = monthRecords.some(r => r.employeeId === emp.id);
+        if (emp.aktif === false && !hasRecord) return false;
+        if (statusFilter !== "ALL" && emp.status !== statusFilter) return false;
+        return true;
+      });
+
+      const rows = targetEmployees.map((emp, idx) => {
+        const empRecs = monthRecords.filter(r => r.employeeId === emp.id);
+        const byDate = {};
+        empRecs.forEach(r => {
+          if (!byDate[r.date]) byDate[r.date] = {};
+          byDate[r.date][r.type] = r;
+        });
+
+        let hadirMasuk = 0;
+        let tepatWaktu = 0;
+        let terlambat = 0;
+        let hadirPulang = 0;
+        let pulangAwal = 0;
+
+        Object.values(byDate).forEach(rec => {
+          if (rec.Masuk) {
+            hadirMasuk++;
+            if (rec.Masuk.statusHadir === "Tepat Waktu") tepatWaktu++;
+            else if (rec.Masuk.statusHadir === "Terlambat") terlambat++;
+          }
+          if (rec.Pulang) {
+            hadirPulang++;
+            if (rec.Pulang.statusHadir === "Pulang Awal") pulangAwal++;
+          }
+        });
+
+        const alpa = Math.max(0, hariKerjaBerjalan - hadirMasuk);
+        const persentase = hariKerjaBerjalan > 0 ? Math.round((hadirMasuk / hariKerjaBerjalan) * 100) : 0;
+
+        return {
+          no: idx + 1,
+          emp,
+          byDate,
+          hadirMasuk,
+          tepatWaktu,
+          terlambat,
+          hadirPulang,
+          pulangAwal,
+          alpa,
+          persentase
+        };
+      });
+
+      return {
+        monthVal,
+        daysInMonth,
+        dayMeta,
+        totalHariKerjaBulan,
+        hariKerjaBerjalan,
+        rows
+      };
+    }
+
+    window.renderRekapBulanan = function () {
+      const monthInput = document.getElementById("filterBulan");
+      const monthVal = monthInput.value || getCurrentMonthString();
+      if (!monthInput.value) monthInput.value = monthVal;
+
+      const statusFilter = document.getElementById("filterBulananStatus").value || "ALL";
+      const mode = document.getElementById("filterBulananMode").value || "ringkasan";
+
+      const data = buildMonthlyRecapData(monthVal, statusFilter);
+      const statusLabel = statusFilter === "ALL" ? "Semua Status GTK" : `Status: ${statusFilter}`;
+
+      document.getElementById("bulananTitle").textContent =
+        mode === "matriks"
+          ? "Matriks Kehadiran Harian Pegawai Per Bulan"
+          : "Rekapitulasi Kehadiran Pegawai Per Bulan";
+      document.getElementById("bulananSubtitle").textContent =
+        `Periode: ${formatIndoMonth(monthVal)} (${statusLabel}) • Hari Kerja Berjalan: ${data.hariKerjaBerjalan} dari ${data.totalHariKerjaBulan} hari`;
+      document.getElementById("printBulananSignDate").textContent =
+        `Loa Kulu, ${formatIndoDate(getTodayDateString())}`;
+
+      // Statistik Kartu Atas
+      document.getElementById("statBulanHariKerja").textContent = `${data.hariKerjaBerjalan}/${data.totalHariKerjaBulan}`;
+      const totalTerlambatBulan = data.rows.reduce((sum, r) => sum + r.terlambat, 0);
+      const totalDisiplin = data.rows.filter(r => r.alpa === 0 && data.hariKerjaBerjalan > 0).length;
+      const avgHadir = data.rows.length
+        ? Math.round(data.rows.reduce((sum, r) => sum + r.persentase, 0) / data.rows.length)
+        : 0;
+
+      document.getElementById("statBulanRataHadir").textContent = `${avgHadir}%`;
+      document.getElementById("statBulanTerlambat").textContent = totalTerlambatBulan;
+      document.getElementById("statBulanDisiplin").textContent = totalDisiplin;
+
+      const thead = document.getElementById("bulananThead");
+      const tbody = document.getElementById("bulananTbody");
+      const legenda = document.getElementById("bulananLegenda");
+
+      if (mode === "ringkasan") {
+        legenda.classList.add("hidden");
+        legenda.classList.remove("flex");
+
+        thead.innerHTML = `
+          <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+            <th class="py-3 px-3 font-bold">No</th>
+            <th class="py-3 px-3 font-bold">Nama Pegawai &amp; NIP</th>
+            <th class="py-3 px-3 font-bold">Status</th>
+            <th class="py-3 px-3 font-bold text-center">Hadir Masuk</th>
+            <th class="py-3 px-3 font-bold text-center">Tepat Waktu</th>
+            <th class="py-3 px-3 font-bold text-center">Terlambat</th>
+            <th class="py-3 px-3 font-bold text-center">Absen Pulang</th>
+            <th class="py-3 px-3 font-bold text-center">Pulang Awal</th>
+            <th class="py-3 px-3 font-bold text-center">Tanpa Ket.</th>
+            <th class="py-3 px-3 font-bold text-center">Kehadiran</th>
+          </tr>
+        `;
+
+        if (!data.rows.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.rows.map(r => {
+          const pctClass =
+            r.persentase >= 90 ? "bg-emerald-100 text-emerald-800" :
+            r.persentase >= 75 ? "bg-amber-100 text-amber-800" :
+            "bg-rose-100 text-rose-800";
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold">${r.no}</td>
+              <td class="py-2.5 px-3">
+                <p class="font-bold text-slate-800">${r.emp.nama}</p>
+                <p class="text-[11px] text-slate-500 font-mono">NIP: ${r.emp.nip || "-"}</p>
+              </td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">${r.emp.status}</span>
+              </td>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700">${r.hadirMasuk}</td>
+              <td class="py-2.5 px-3 text-center font-semibold text-emerald-700">${r.tepatWaktu}</td>
+              <td class="py-2.5 px-3 text-center font-semibold ${r.terlambat > 0 ? "text-rose-600" : "text-slate-400"}">${r.terlambat}</td>
+              <td class="py-2.5 px-3 text-center font-semibold text-indigo-700">${r.hadirPulang}</td>
+              <td class="py-2.5 px-3 text-center font-semibold ${r.pulangAwal > 0 ? "text-amber-600" : "text-slate-400"}">${r.pulangAwal}</td>
+              <td class="py-2.5 px-3 text-center font-bold ${r.alpa > 0 ? "text-rose-600" : "text-slate-400"}">${r.alpa}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${pctClass}">${r.persentase}%</span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } else {
+        // MODE MATRIKS TANGGAL 1 - 31
+        legenda.classList.remove("hidden");
+        legenda.classList.add("flex");
+
+        const dayHeaders = data.dayMeta.map(dm => `
+          <th class="py-2 px-1.5 text-center font-bold text-[11px] ${dm.isSunday ? "bg-rose-100 text-rose-700" : ""}">
+            ${dm.day}
+          </th>
+        `).join("");
+
+        thead.innerHTML = `
+          <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+            <th class="py-2 px-2 font-bold text-xs">No</th>
+            <th class="py-2 px-2 font-bold text-xs min-w-[160px]">Nama Pegawai</th>
+            ${dayHeaders}
+            <th class="py-2 px-2 font-bold text-center text-xs bg-emerald-50 text-emerald-800">H</th>
+            <th class="py-2 px-2 font-bold text-center text-xs bg-rose-50 text-rose-800">T</th>
+            <th class="py-2 px-2 font-bold text-center text-xs bg-slate-200 text-slate-800">A</th>
+          </tr>
+        `;
+
+        if (!data.rows.length) {
+          tbody.innerHTML = `<tr><td colspan="${data.daysInMonth + 5}" class="py-8 text-center text-slate-400">Tidak ada data pegawai untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        const todayStr = getTodayDateString();
+        tbody.innerHTML = data.rows.map(r => {
+          const dayCells = data.dayMeta.map(dm => {
+            if (dm.isSunday) {
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-bold bg-rose-50 text-rose-400">L</td>`;
+            }
+            const rec = r.byDate[dm.dateStr];
+            if (rec && rec.Masuk) {
+              if (rec.Masuk.statusHadir === "Tepat Waktu") {
+                return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-emerald-100 text-emerald-800" title="Masuk: ${rec.Masuk.time}">H</td>`;
+              }
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-rose-100 text-rose-800" title="Terlambat: ${rec.Masuk.time}">T</td>`;
+            }
+            if (rec && rec.Pulang) {
+              return `<td class="py-1.5 px-1 text-center text-[10px] font-extrabold bg-amber-100 text-amber-800" title="Hanya Pulang: ${rec.Pulang.time}">P</td>`;
+            }
+            if (dm.dateStr <= todayStr) {
+              return `<td class="py-1.5 px-1 text-center text-[10px] text-slate-300">-</td>`;
+            }
+            return `<td class="py-1.5 px-1 text-center text-[10px] text-slate-200">·</td>`;
+          }).join("");
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-2 font-semibold text-xs">${r.no}</td>
+              <td class="py-2 px-2 font-bold text-slate-800 text-xs whitespace-nowrap">${r.emp.nama}</td>
+              ${dayCells}
+              <td class="py-2 px-2 text-center font-bold text-xs text-emerald-700 bg-emerald-50/50">${r.tepatWaktu}</td>
+              <td class="py-2 px-2 text-center font-bold text-xs text-rose-700 bg-rose-50/50">${r.terlambat}</td>
+              <td class="py-2 px-2 text-center font-bold text-xs text-slate-700 bg-slate-100/70">${r.alpa}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    };
+
+    window.exportBulananCSV = function () {
+      const monthVal = document.getElementById("filterBulan").value || getCurrentMonthString();
+      const statusFilter = document.getElementById("filterBulananStatus").value || "ALL";
+      const mode = document.getElementById("filterBulananMode").value || "ringkasan";
+      const data = buildMonthlyRecapData(monthVal, statusFilter);
+
+      if (!data.rows.length) {
+        return showAlert("Data Kosong", "Tidak ada data pegawai pada bulan yang dipilih untuk diunduh.", "info");
+      }
+
+      const csvLines = [];
+      if (mode === "ringkasan") {
+        csvLines.push([
+          "No",
+          "Nama Pegawai",
+          "NIP",
+          "Status",
+          "Hari Kerja Berjalan",
+          "Hadir Masuk",
+          "Tepat Waktu",
+          "Terlambat",
+          "Absen Pulang",
+          "Pulang Awal",
+          "Tanpa Keterangan",
+          "Persentase Kehadiran (%)"
+        ].join(","));
+
+        data.rows.forEach(r => {
+          csvLines.push([
+            r.no,
+            `"${r.emp.nama}"`,
+            `"${r.emp.nip || "-"}"`,
+            r.emp.status,
+            data.hariKerjaBerjalan,
+            r.hadirMasuk,
+            r.tepatWaktu,
+            r.terlambat,
+            r.hadirPulang,
+            r.pulangAwal,
+            r.alpa,
+            `${r.persentase}%`
+          ].join(","));
+        });
+      } else {
+        const todayStr = getTodayDateString();
+        const header = [
+          "No",
+          "Nama Pegawai",
+          "NIP",
+          ...data.dayMeta.map(dm => `Tgl_${dm.day}`),
+          "Tepat_Waktu",
+          "Terlambat",
+          "Alpa"
+        ];
+        csvLines.push(header.join(","));
+
+        data.rows.forEach(r => {
+          const dayCols = data.dayMeta.map(dm => {
+            if (dm.isSunday) return "L";
+            const rec = r.byDate[dm.dateStr];
+            if (rec && rec.Masuk) return rec.Masuk.statusHadir === "Tepat Waktu" ? "H" : "T";
+            if (rec && rec.Pulang) return "P";
+            return dm.dateStr <= todayStr ? "-" : "";
+          });
+          csvLines.push([
+            r.no,
+            `"${r.emp.nama}"`,
+            `"${r.emp.nip || "-"}"`,
+            ...dayCols,
+            r.tepatWaktu,
+            r.terlambat,
+            r.alpa
+          ].join(","));
+        });
+      }
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekap_Absensi_Bulanan_${monthVal}_${mode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     window.viewPhoto = function (attId) {
       const item = appState.attendance.find(a => a.id === attId);
       if (!item || !item.foto) return;
@@ -1535,7 +1998,7 @@
           r.distance
         ].join(","));
       });
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1601,6 +2064,7 @@
     };
 
     document.getElementById("filterTanggal").value = getTodayDateString();
+    document.getElementById("filterBulan").value = getCurrentMonthString();
     updateClockAndSchedule();
     setInterval(updateClockAndSchedule, 1000);
     refreshGPS();
